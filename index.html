@@ -3,89 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOCO — HaxBall direto no PC</title>
-  <meta name="description" content="Cliente desktop nativo em Rust e GPU DirectX 12 para HaxBall. Física 60 Hz bit-a-bit, uniformes oficiais FSB, Academia SpaceBounce, replays .hbr2 e clipes em MP4.">
+  <title>TOCO: programa para jogar HaxBall no Windows</title>
+  <meta name="description" content="Entre nas mesmas salas do HaxBall por um programa. Treine SpaceBounce, reveja partidas e salve suas jogadas em vídeo.">
   <meta name="theme-color" content="#0D0C0E">
+  <link rel="canonical" href="https://apptoco.com/">
 
-  <!-- Open Graph / Social Share -->
+  <!-- Prévia do link no Discord e nas redes -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="TOCO — HaxBall direto no PC">
-  <meta property="og:description" content="Cliente desktop nativo em Rust e wgpu. Zero navegador, FPS liberado, placar animado FSB, treino SpaceBounce e clipes em 1080p 60 FPS.">
-  <meta property="og:image" content="imgs/og-share.jpg">
+  <meta property="og:url" content="https://apptoco.com/">
+  <meta property="og:title" content="TOCO: programa para jogar HaxBall">
+  <meta property="og:description" content="As mesmas salas do site, com treino de SpaceBounce, replays e clipes.">
+  <meta property="og:image" content="https://apptoco.com/imgs/og-share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="TOCO — HaxBall direto no PC">
-  <meta name="twitter:description" content="Cliente desktop nativo em Rust e DirectX 12 para HaxBall.">
-  <meta name="twitter:image" content="imgs/og-share.jpg">
 
-  <link rel="icon" type="image/svg+xml" href="imgs/toco-favicon.svg">
-  <link rel="icon" type="image/png" sizes="256x256" href="imgs/toco-app-ico.png">
-  <link rel="apple-touch-icon" href="imgs/toco-app-ico.png">
+  <link rel="icon" type="image/svg+xml" href="/imgs/toco-favicon.svg">
+  <link rel="icon" type="image/png" sizes="256x256" href="/imgs/toco-app-ico.png">
+  <link rel="apple-touch-icon" href="/imgs/toco-app-ico.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/chakra-petch.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body id="top">
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
 
-  <!-- Fundo oficial TOCO (obsidian + brilhos radiais + curvas Bézier de decorations.rs) -->
+  <!-- O mesmo fundo do programa -->
   <div class="toco-backdrop" aria-hidden="true">
     <div class="backdrop-grid"></div>
     <div class="backdrop-glow backdrop-glow--tl"></div>
     <div class="backdrop-glow backdrop-glow--br"></div>
-    <svg class="backdrop-curves" viewBox="0 0 1920 1080" preserveAspectRatio="none" fill="none">
-      <defs>
-        <filter id="toco-curve-glow" x="-15%" y="-15%" width="130%" height="130%">
-          <feGaussianBlur stdDeviation="8" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <linearGradient id="curve-tl-1" x1="0" y1="167" x2="369" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F41030" stop-opacity="0.16" />
-          <stop offset="55%" stop-color="#F41030" stop-opacity="0.92" />
-          <stop offset="100%" stop-color="#F41030" stop-opacity="0.14" />
-        </linearGradient>
-        <linearGradient id="curve-tl-2" x1="0" y1="286" x2="369" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F41030" stop-opacity="0.10" />
-          <stop offset="55%" stop-color="#F41030" stop-opacity="0.58" />
-          <stop offset="100%" stop-color="#F41030" stop-opacity="0.08" />
-        </linearGradient>
-        <linearGradient id="curve-br" x1="1210" y1="1080" x2="1920" y2="934" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F41030" stop-opacity="0.14" />
-          <stop offset="55%" stop-color="#F41030" stop-opacity="0.88" />
-          <stop offset="100%" stop-color="#F41030" stop-opacity="0.18" />
-        </linearGradient>
-      </defs>
-      <!-- Curvas suaves com halo -->
-      <path d="M 0 167.4 C 105.6 77.8 220.8 32.4 368.6 0" stroke="url(#curve-tl-1)" stroke-width="10" stroke-opacity="0.22" filter="url(#toco-curve-glow)" />
-      <path d="M 0 167.4 C 105.6 77.8 220.8 32.4 368.6 0" stroke="url(#curve-tl-1)" stroke-width="1.6" />
-      <path d="M 0 286.2 C 88.3 101.5 176.6 43.2 368.6 0" stroke="url(#curve-tl-2)" stroke-width="8" stroke-opacity="0.14" filter="url(#toco-curve-glow)" />
-      <path d="M 0 286.2 C 88.3 101.5 176.6 43.2 368.6 0" stroke="url(#curve-tl-2)" stroke-width="1.2" />
-      <path d="M 1209.6 1080 C 1516.8 961.2 1651.2 1112.4 1920 934.2" stroke="url(#curve-br)" stroke-width="12" stroke-opacity="0.20" filter="url(#toco-curve-glow)" />
-      <path d="M 1209.6 1080 C 1516.8 961.2 1651.2 1112.4 1920 934.2" stroke="url(#curve-br)" stroke-width="1.6" />
-    </svg>
+    <img class="backdrop-curves" src="/imgs/curvas.svg" alt="">
   </div>
 
-  <!-- Cabeçalho fixo com navegação em pílula do novo cliente TOCO -->
+  <!-- Cabeçalho -->
   <header class="site-header">
     <div class="wrap header-inner">
-      <a href="#top" class="brand-link" aria-label="TOCO — Início">
-        <img src="imgs/toco-brand.svg" alt="TOCO" class="brand-svg" width="132" height="41">
+      <a href="#top" class="brand-link" aria-label="TOCO, início da página">
+        <img src="/imgs/toco-brand.svg" alt="TOCO" class="brand-svg" width="132" height="41">
       </a>
 
       <nav class="header-pill-nav" aria-label="Navegação principal">
         <a href="#trailer" class="pill-link">Trailer</a>
-        <a href="#por-dentro" class="pill-link">Por dentro</a>
+        <a href="#por-dentro" class="pill-link">Telas</a>
         <a href="#recursos" class="pill-link">Recursos</a>
-        <a href="#comunidades" class="pill-link">Comunidades</a>
+        <a href="#estatisticas" class="pill-link">Estatísticas</a>
+        <a href="#comunidades" class="pill-link">Discord</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn-secondary btn-sm" data-open-changelog>Changelogs</button>
+        <button type="button" class="btn-secondary btn-sm btn-news" data-open-changelog>Novidades</button>
+        <a href="/conta" class="btn-secondary btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.8 4.4-5.5 8-5.5s6.5 1.7 8 5.5"/></svg>
+          <span data-entrar>Entrar</span>
+        </a>
         <button type="button" class="btn-primary btn-sm" data-open-download>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12"/>
@@ -105,13 +76,15 @@
 
     <div class="mobile-menu" id="mobile-menu" hidden>
       <div class="wrap mobile-menu-inner">
-        <a href="#trailer" class="mobile-nav-link">Trailer oficial</a>
-        <a href="#por-dentro" class="mobile-nav-link">Por dentro do app</a>
-        <a href="#recursos" class="mobile-nav-link">Recursos nativos</a>
-        <a href="#comunidades" class="mobile-nav-link">Comunidades Discord</a>
+        <a href="#trailer" class="mobile-nav-link">Trailer</a>
+        <a href="#por-dentro" class="mobile-nav-link">Telas</a>
+        <a href="#recursos" class="mobile-nav-link">Recursos</a>
+        <a href="#estatisticas" class="mobile-nav-link">Estatísticas</a>
+        <a href="#comunidades" class="mobile-nav-link">Discord</a>
+        <button type="button" class="mobile-nav-link" data-open-changelog>Novidades</button>
         <div class="mobile-menu-actions">
           <button type="button" class="btn-primary" data-open-download>Baixar TOCO</button>
-          <button type="button" class="btn-secondary" data-open-changelog>Ver changelogs</button>
+          <a href="/conta" class="btn-secondary" data-entrar>Entrar</a>
         </div>
       </div>
     </div>
@@ -124,15 +97,15 @@
         <div class="hero-copy" data-enter>
           <div class="status-pill">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="pill-text">TOCO disponível para Windows</span>
+            <span id="pill-text">TOCO para Windows</span>
           </div>
 
           <h1 class="hero-title">
-            HAXBALL <span class="text-accent">DIRETO</span> NO PC.
+            Jogue <br>HaxBall <br>no <span class="text-accent">TOCO</span>
           </h1>
 
           <p class="hero-lead">
-            Cliente desktop nativo em Rust e GPU DirectX 12. Zero navegador, física 60 Hz bit-a-bit, uniformes oficiais FSB, Academia SpaceBounce e clipes em 1080p 60 FPS em um único executável portátil.
+            O TOCO é um programa para Windows. As salas são as mesmas do site do HaxBall, e nele você também treina SpaceBounce, revê suas partidas e salva os gols em vídeo.
           </p>
 
           <div class="hero-actions">
@@ -149,7 +122,7 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M7 4.75a1 1 0 0 1 1.52-.85l11.2 7.25a1 1 0 0 1 0 1.7L8.52 20.1A1 1 0 0 1 7 19.25V4.75z"/>
               </svg>
-              <span>Assistir trailer</span>
+              <span>Ver o trailer</span>
               <span class="btn-meta">2:05</span>
             </a>
           </div>
@@ -178,51 +151,51 @@
           </div>
         </div>
 
-        <div class="hero-stage" data-enter style="--enter-delay: 110ms;">
+        <div class="hero-stage" data-enter>
           <div class="broadcast-frame">
             <span class="bracket bracket--tl" aria-hidden="true"></span>
             <span class="bracket bracket--tr" aria-hidden="true"></span>
             <span class="bracket bracket--bl" aria-hidden="true"></span>
             <span class="bracket bracket--br" aria-hidden="true"></span>
             <img
-              src="imgs/screen-lobby.webp"
-              alt="Lista de salas do novo cliente TOCO em tema preto e vermelho com salas oficiais FSB e Hostmers"
+              src="/imgs/screen-lobby.webp"
+              alt="Lista de salas do TOCO, com busca e filtros. As salas da FSB e da Hostmers aparecem no topo."
               width="1600"
               height="900"
               fetchpriority="high"
             >
           </div>
-          <div class="hero-metrics" aria-label="Destaques técnicos do cliente">
-            <div class="metric-chip">
-              <span class="metric-num mono">Rust + wgpu</span>
-              <span class="metric-txt">100% nativo</span>
-            </div>
-            <div class="metric-chip">
-              <span class="metric-num mono">60 Hz f64</span>
-              <span class="metric-txt">Física bit-a-bit</span>
-            </div>
+          <div class="hero-metrics" aria-label="Atalhos do TOCO">
             <div class="metric-chip">
               <span class="metric-num mono">Ctrl + R</span>
-              <span class="metric-txt">Clipes MP4 60 FPS</span>
+              <span class="metric-txt">Salva a última jogada em vídeo</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-num mono">Roda do mouse</span>
+              <span class="metric-txt">Aproxima e afasta o campo</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-num mono">F3</span>
+              <span class="metric-txt">Mostra seu FPS e seu ping</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Trailer Oficial -->
+    <!-- Trailer -->
     <section class="section-band" id="trailer">
       <div class="wrap">
         <div class="section-head section-head--split">
           <div>
             <div class="kicker">
               <span class="kicker-bar" aria-hidden="true"></span>
-              <span>Trailer oficial · Edição esportiva</span>
+              <span>Trailer</span>
             </div>
-            <h2 class="section-title">Do treino ao <span class="text-accent">golaço</span>.</h2>
+            <h2 class="section-title">O TOCO em <span class="text-accent">dois minutos</span></h2>
           </div>
           <p class="section-desc">
-            Assista ao cliente em ação real: salas, zoom na roda do mouse, telemetria F3, uniformes oficiais FSB, treino de lance a partir do replay e clipes instantâneos.
+            Clique em um capítulo para ir direto a ele.
           </p>
         </div>
 
@@ -236,19 +209,21 @@
             <video
               id="toco-video"
               class="cinema-video"
-              src="media/toco-trailer.mp4"
-              poster="imgs/video-poster.webp"
+              poster="/imgs/video-poster.webp"
               preload="metadata"
               playsinline
-            ></video>
+            >
+              <source src="/media/trailer/trailer.m3u8" type="application/vnd.apple.mpegurl">
+              <source src="/media/toco-trailer.mp4" type="video/mp4">
+            </video>
 
-            <button type="button" class="cinema-play-overlay" id="video-play-overlay" aria-label="Reproduzir trailer oficial do TOCO">
+            <button type="button" class="cinema-play-overlay" id="video-play-overlay" aria-label="Ver o trailer do TOCO">
               <span class="play-ring">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.82-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/>
                 </svg>
               </span>
-              <span class="play-label">Reproduzir trailer · 1080p 60 FPS</span>
+              <span class="play-label">Ver o trailer</span>
             </button>
           </div>
 
@@ -263,44 +238,44 @@
             </button>
             <button type="button" class="chapter-btn" data-seek="31">
               <span class="chapter-time mono">0:31</span>
-              <span class="chapter-name">FPS, F3 e ping</span>
+              <span class="chapter-name">FPS e ping</span>
             </button>
             <button type="button" class="chapter-btn" data-seek="44">
               <span class="chapter-time mono">0:44</span>
-              <span class="chapter-name">Uniformes FSB</span>
+              <span class="chapter-name">Uniformes da FSB</span>
             </button>
             <button type="button" class="chapter-btn" data-seek="58">
               <span class="chapter-time mono">0:58</span>
-              <span class="chapter-name">Academia &amp; Replay</span>
+              <span class="chapter-name">Treino e replay</span>
             </button>
             <button type="button" class="chapter-btn" data-seek="114">
               <span class="chapter-time mono">1:54</span>
-              <span class="chapter-name">Clipes Ctrl + R</span>
+              <span class="chapter-name">Clipes</span>
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Por dentro do novo TOCO (Tabs espelhando a barra oficial do cliente) -->
+    <!-- Telas -->
     <section class="section-band section-band--alt" id="por-dentro">
       <div class="wrap">
         <div class="section-head">
           <div class="kicker">
             <span class="kicker-bar" aria-hidden="true"></span>
-            <span>Nova interface TOCO</span>
+            <span>Telas</span>
           </div>
-          <h2 class="section-title">Cada tela feita para jogar sem distração.</h2>
+          <h2 class="section-title">Veja como é por dentro</h2>
         </div>
 
         <div class="app-nav-wrap">
-          <div class="app-pill-tabs" role="tablist" aria-label="Telas do cliente TOCO">
+          <div class="app-pill-tabs" role="tablist" aria-label="Telas do TOCO">
             <button type="button" class="app-tab is-active" role="tab" id="tab-partida" aria-selected="true" aria-controls="panel-partida" data-tab="partida">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9"/>
                 <path d="M12 3v18M3 12h18"/>
               </svg>
-              <span>Partida &amp; FSB</span>
+              <span>Partida</span>
             </button>
             <button type="button" class="app-tab" role="tab" id="tab-treinar" aria-selected="false" aria-controls="panel-treinar" data-tab="treinar" tabindex="-1">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -315,7 +290,7 @@
                 <circle cx="12" cy="12" r="9"/>
                 <polygon points="10 8 16 12 10 16 10 8"/>
               </svg>
-              <span>Replays &amp; F3</span>
+              <span>Replays</span>
             </button>
             <button type="button" class="app-tab" role="tab" id="tab-clipes" aria-selected="false" aria-controls="panel-clipes" data-tab="clipes" tabindex="-1">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -342,158 +317,192 @@
         </div>
 
         <div class="showcase-panels">
-          <!-- Panel 1: Partida & FSB -->
+          <!-- Partida -->
           <div class="showcase-panel is-active" role="tabpanel" id="panel-partida" aria-labelledby="tab-partida">
             <div class="panel-summary">
-              <h3>Uniformes oficiais FSB e placar animado em tempo real</h3>
-              <p>Renderização analítica via shader WGSL com escudos dos clubes, troca automática de camisa por contraste e banner de gol com assistência.</p>
+              <h3>Placar e camisas dos times</h3>
+              <p>Nas salas da FSB, cada jogador aparece com a camisa do clube. Você escolhe onde ficam o placar, o chat e o ping.</p>
             </div>
             <div class="screen-card">
-              <img src="imgs/screen-match.webp" alt="Partida oficial FSB entre Fortaleza e Flamengo com uniformes dos clubes e placar animado TOCO" width="1600" height="900" loading="lazy">
+              <img src="/imgs/screen-match.webp" alt="Partida entre Fortaleza e Flamengo, com os jogadores usando a camisa do clube e o placar no topo." width="1600" height="900" loading="lazy">
             </div>
           </div>
 
-          <!-- Panel 2: Academia SpaceBounce -->
+          <!-- Treinar -->
           <div class="showcase-panel" role="tabpanel" id="panel-treinar" aria-labelledby="tab-treinar" hidden>
             <div class="panel-summary">
-              <h3>Academia SpaceBounce integrada ao cliente</h3>
-              <p>Oito lições práticas: deslize e freio espacial, puxadinha na parede, X Forte explosivo, tabela, super-bump, finalização e extrapolação.</p>
+              <h3>Oito lições de SpaceBounce</h3>
+              <p>Deslize, domínio, puxadinha na parede, X forte, tabela, super-bump, chute no canto e extrapolação. Cada uma tem um tutorial.</p>
             </div>
             <div class="screen-card">
-              <img src="imgs/screen-training.webp" alt="Central de Treinamento Academia SpaceBounce com oito lições interativas no TOCO" width="1600" height="900" loading="lazy">
+              <img src="/imgs/screen-training.webp" alt="Página Treinar com as oito lições de SpaceBounce, cada uma com seu tutorial." width="1600" height="900" loading="lazy">
             </div>
           </div>
 
-          <!-- Panel 3: Replays & F3 -->
+          <!-- Replays -->
           <div class="showcase-panel" role="tabpanel" id="panel-replays" aria-labelledby="tab-replays" hidden>
             <div class="panel-summary">
-              <h3>Replays .hbr2 com treino do lance e diagnóstico F3</h3>
-              <p>Avance quadro a quadro, teste extrapolações, acompanhe P95, P99 e 1% low no F3 e clique em Treinar este lance para refazer a jogada.</p>
+              <h3>Reveja e refaça a jogada</h3>
+              <p>Abra um replay do HaxBall e veja quadro a quadro. Errou um lance? Clique em Treinar este lance e jogue de novo daquele ponto.</p>
             </div>
             <div class="screen-card">
-              <img src="imgs/screen-replay.webp" alt="Player de replay .hbr2 do TOCO com painel de desempenho F3 a 360 FPS e botão Treinar este lance" width="1600" height="900" loading="lazy">
+              <img src="/imgs/screen-replay.webp" alt="Replay aberto com a linha do tempo, as velocidades e o botão Treinar este lance." width="1600" height="900" loading="lazy">
             </div>
           </div>
 
-          <!-- Panel 4: Clipes -->
+          <!-- Clipes -->
           <div class="showcase-panel" role="tabpanel" id="panel-clipes" aria-labelledby="tab-clipes" hidden>
             <div class="panel-summary">
-              <h3>Clipes instantâneos com Ctrl + R e player nativo</h3>
-              <p>Buffer circular em memória para salvar jogadas sem pesar na partida, com galeria integrada e exportação em MP4 1080p 60 FPS ou GIF.</p>
+              <h3>Seus gols em vídeo</h3>
+              <p>Fez um golaço? Aperte Ctrl + R e os últimos segundos viram um vídeo, pronto para mandar no Discord.</p>
             </div>
             <div class="screen-card">
-              <img src="imgs/screen-clips.webp" alt="Galeria de clipes do TOCO reproduzindo lance em MP4 1080p a 60 FPS" width="1600" height="900" loading="lazy">
+              <img src="/imgs/screen-clips.webp" alt="Página Clipes com as jogadas salvas à esquerda e um vídeo tocando." width="1600" height="900" loading="lazy">
             </div>
           </div>
 
-          <!-- Panel 5: Configurações -->
+          <!-- Configurações -->
           <div class="showcase-panel" role="tabpanel" id="panel-config" aria-labelledby="tab-config" hidden>
             <div class="panel-summary">
-              <h3>Configurações com busca, prévia visual e teste de GPU</h3>
-              <p>Ajuste extrapolação, zoom no scroll do mouse, novos sons suaves, Preset SpaceBounce e rode um benchmark local para sua placa de vídeo.</p>
+              <h3>Tudo em um lugar, com busca</h3>
+              <p>Extrapolação, zoom, teclas, sons e vídeo. O TOCO olha seu computador e sugere um limite de FPS.</p>
             </div>
             <div class="screen-card">
-              <img src="imgs/screen-settings.webp" alt="Tela de configurações do TOCO com Preset SpaceBounce, extrapolação, zoom e diagnóstico de desempenho" width="1600" height="900" loading="lazy">
+              <img src="/imgs/screen-settings.webp" alt="Configurações com extrapolação, zoom, desempenho e uma prévia do campo." width="1600" height="900" loading="lazy">
             </div>
           </div>
 
-          <!-- Panel 6: Perfil -->
+          <!-- Perfil -->
           <div class="showcase-panel" role="tabpanel" id="panel-perfil" aria-labelledby="tab-perfil" hidden>
             <div class="panel-summary">
-              <h3>Perfil de jogador em Português ou English ao abrir</h3>
-              <p>Configure apelido, avatar, teclas de chute e extrapolação na primeira tela e volte ao jogo sem menus intermediários.</p>
+              <h3>Escolha o nick e jogue</h3>
+              <p>Na primeira vez, o TOCO pergunta seu apelido, avatar e teclas. Dá para usar em português ou em inglês.</p>
             </div>
             <div class="screen-card">
-              <img src="imgs/screen-profile.webp" alt="Tela de perfil inicial do TOCO com idioma PT/EN, apelido, avatar e controles" width="1600" height="900" loading="lazy">
+              <img src="/imgs/screen-profile.webp" alt="Primeira tela do TOCO, com apelido, avatar, teclas e idioma." width="1600" height="900" loading="lazy">
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Recursos técnicos -->
+    <!-- Recursos -->
     <section class="section-band" id="recursos">
       <div class="wrap">
         <div class="section-head section-head--split">
           <div>
             <div class="kicker">
               <span class="kicker-bar" aria-hidden="true"></span>
-              <span>Engenharia nativa</span>
+              <span>Recursos</span>
             </div>
-            <h2 class="section-title">Reescrito do zero em Rust para <span class="text-accent">latência mínima</span>.</h2>
+            <h2 class="section-title">O que mais dá para <span class="text-accent">fazer</span></h2>
           </div>
           <p class="section-desc">
-            Sem navegador, sem Electron e sem HTML canvas. Todo o protocolo, física, áudio e renderização rodam em binário nativo.
+            O canto de cada quadro mostra a tecla ou o lugar onde fica.
           </p>
         </div>
 
         <div class="features-grid">
           <article class="feature-card">
-            <div class="feature-top">
-              <span class="feature-index mono">01</span>
-              <span class="feature-badge mono">wgpu · DX12</span>
-            </div>
-            <h3>Renderização analítica em GPU</h3>
-            <p>Shaders SDF em WGSL com bordas nítidas em qualquer zoom, fila de apresentação mínima e travamento opcional na taxa do monitor.</p>
+            <span class="feature-where mono">Roda do mouse</span>
+            <h3>Zoom no meio da partida</h3>
+            <p>Aproxime para ver o lance ou afaste para ver o campo todo. Vai de 0,15x a 6x.</p>
           </article>
-
           <article class="feature-card">
-            <div class="feature-top">
-              <span class="feature-index mono">02</span>
-              <span class="feature-badge mono">60 Hz · f64</span>
-            </div>
-            <h3>Física determinística bit-a-bit</h3>
-            <p>Paridade exata com o protocolo oficial, rollback P2P com verificação contínua e extrapolação ajustável de -200 ms até 1000 ms.</p>
+            <span class="feature-where mono">F3</span>
+            <h3>FPS e ping na tela</h3>
+            <p>Travou? O gráfico mostra se foi o computador ou a internet, e se algum pacote se perdeu.</p>
           </article>
-
           <article class="feature-card">
-            <div class="feature-top">
-              <span class="feature-index mono">03</span>
-              <span class="feature-badge mono">0.15x – 6.0x</span>
-            </div>
-            <h3>Zoom livre no scroll do mouse</h3>
-            <p>Aproxime ou abra o campo direto na roda do mouse ancorada no cursor, com atalhos rápidos de câmera e prévia nas configurações.</p>
+            <span class="feature-where mono">Configurações</span>
+            <h3>Extrapolação do seu jeito</h3>
+            <p>De -200 a 1000 ms. Você pode testar em um replay antes de usar valendo.</p>
           </article>
-
           <article class="feature-card">
-            <div class="feature-top">
-              <span class="feature-index mono">04</span>
-              <span class="feature-badge mono">F3 · Gráfico</span>
-            </div>
-            <h3>Telemetria de rede e quadros</h3>
-            <p>Acompanhe mediana de ping, picos de perda de pacotes, P95, P99, 1% low e teste local automatizado para escolher o melhor perfil de vídeo.</p>
+            <span class="feature-where mono">Configurações</span>
+            <h3>Sem limite de FPS</h3>
+            <p>Jogue com o FPS solto ou trave na taxa do seu monitor.</p>
           </article>
-
           <article class="feature-card">
-            <div class="feature-top">
-              <span class="feature-index mono">05</span>
-              <span class="feature-badge mono">Áudio suave</span>
-            </div>
-            <h3>Novos efeitos sonoros suaves</h3>
-            <p>Pacote de áudio repaginado para chutes, gols, chat e menções, com alternância instantânea para os sons clássicos quando preferir.</p>
+            <span class="feature-where mono">Configurações</span>
+            <h3>Sons novos ou clássicos</h3>
+            <p>Chute, gol e chat têm sons mais suaves. Se preferir os antigos do HaxBall, é só trocar.</p>
           </article>
-
           <article class="feature-card">
-            <div class="feature-top">
-              <span class="feature-index mono">06</span>
-              <span class="feature-badge mono">SHA-256</span>
-            </div>
-            <h3>Portátil e com auto-updater seguro</h3>
-            <p>Um único executável sem instalador, sem coleta de dados pessoais e com atualizações verificadas criptograficamente via GitHub Releases.</p>
+            <span class="feature-where mono">Sem instalar</span>
+            <h3>Um arquivo só</h3>
+            <p>Não tem instalador: baixe, abra e jogue. Quando sai versão nova, o TOCO avisa e se atualiza.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Comunidades & Download Final -->
-    <section class="section-band section-band--alt" id="comunidades">
+    <!-- Estatísticas de quem entra com o Discord -->
+    <section class="section-band section-band--alt" id="estatisticas">
+      <div class="wrap stats-grid">
+        <div class="stats-copy">
+          <div class="kicker">
+            <span class="kicker-bar" aria-hidden="true"></span>
+            <span>Suas estatísticas</span>
+          </div>
+          <h2 class="section-title">Seus gols ficam <span class="text-accent">guardados</span></h2>
+          <p class="section-desc">
+            Entre com o Discord e veja vitórias, gols, assistências, bumps e as últimas salas em que você jogou. Só você vê, e dá para apagar tudo quando quiser. As partidas começam a ser guardadas na próxima versão do TOCO.
+          </p>
+          <a href="/conta" class="btn-discord btn-lg">
+            <span data-entrar="Ver minhas estatísticas">Entrar com o Discord</span>
+          </a>
+        </div>
+
+        <figure class="stats-stage">
+          <div class="broadcast-frame stats-sample">
+            <span class="bracket bracket--tl" aria-hidden="true"></span>
+            <span class="bracket bracket--tr" aria-hidden="true"></span>
+            <span class="bracket bracket--bl" aria-hidden="true"></span>
+            <span class="bracket bracket--br" aria-hidden="true"></span>
+            <div class="sample-top">
+              <p><strong class="goals">38</strong> gols em 46 partidas</p>
+              <dl>
+                <div><dt>Assistências</dt><dd>21</dd></div>
+                <div><dt>Bumps</dt><dd>112</dd></div>
+                <div><dt>Vitórias</dt><dd>59%</dd></div>
+              </dl>
+            </div>
+            <ul class="matches">
+              <li>
+                <span class="board"><span>4</span><span>2</span></span>
+                <span class="where"><strong>FSB 24H</strong><span>hoje, 20:12</span></span>
+                <span class="did">2 gols, 1 assistência</span>
+                <span class="how win">Vitória</span>
+              </li>
+              <li>
+                <span class="board"><span>3</span><span>1</span></span>
+                <span class="where"><strong>Voltra Futevôlei 4x4</strong><span>hoje, 19:40</span></span>
+                <span class="did">1 assistência</span>
+                <span class="how loss">Derrota</span>
+              </li>
+              <li>
+                <span class="board"><span>1</span><span>5</span></span>
+                <span class="where"><strong>Hostmers SpaceBounce</strong><span>ontem, 22:05</span></span>
+                <span class="did">3 gols</span>
+                <span class="how win">Vitória</span>
+              </li>
+            </ul>
+          </div>
+          <figcaption>Exemplo com números inventados.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Servidores no Discord e download -->
+    <section class="section-band" id="comunidades">
       <div class="wrap">
         <div class="section-head">
           <div class="kicker">
             <span class="kicker-bar" aria-hidden="true"></span>
-            <span>Comunidades oficiais no cliente</span>
+            <span>Discord</span>
           </div>
-          <h2 class="section-title">Entre nas ligas integradas ao TOCO.</h2>
+          <h2 class="section-title">Servidores para achar jogo</h2>
         </div>
 
         <div class="community-grid">
@@ -501,40 +510,50 @@
             <div class="community-banner" aria-hidden="true"></div>
             <div class="community-body">
               <div class="community-head">
-                <span class="official-badge official-badge--red">OFICIAL · FSB</span>
+                <h3>FSB</h3>
                 <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M7 17 17 7M7 7h10v10"/>
                 </svg>
               </div>
-              <h3>Discord FSB</h3>
-              <p>Sala oficial 24h com uniformes e escudos de clubes brasileiros, placar animado dedicado e torneios de SpaceBounce.</p>
-              <span class="community-cta">Entrar no Discord da FSB</span>
+              <p>SpaceBounce com os clubes brasileiros. Tem sala 24 horas e campeonato.</p>
+              <span class="community-cta">Entrar no servidor</span>
             </div>
           </a>
-
+          <a href="https://discord.gg/KhjmVpRjze" target="_blank" rel="noopener noreferrer" class="community-card community-card--voltra">
+            <div class="community-banner" aria-hidden="true"></div>
+            <div class="community-body">
+              <div class="community-head">
+                <h3>Voltra</h3>
+                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10"/>
+                </svg>
+              </div>
+              <p>Vôlei e futevôlei, com partidas de 4 contra 4.</p>
+              <span class="community-cta">Entrar no servidor</span>
+            </div>
+          </a>
           <a href="https://discord.gg/JHQYHh3XQd" target="_blank" rel="noopener noreferrer" class="community-card community-card--hostmers">
             <div class="community-banner" aria-hidden="true"></div>
             <div class="community-body">
               <div class="community-head">
-                <span class="official-badge official-badge--blue">OFICIAL · HOSTMERS</span>
+                <h3>Hostmers</h3>
                 <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M7 17 17 7M7 7h10v10"/>
                 </svg>
               </div>
-              <h3>Discord Hostmers</h3>
-              <p>Salas oficiais destacadas no lobby do TOCO com SpaceBounce, 4v4, Roulette Bounce e partidas internacionais.</p>
-              <span class="community-cta">Entrar no Discord da Hostmers</span>
+              <p>SpaceBounce, 4 contra 4, Roulette e Despacito Bounce.</p>
+              <span class="community-cta">Entrar no servidor</span>
             </div>
           </a>
         </div>
 
-        <!-- Bloco Final de Download -->
+        <!-- Download -->
         <div class="close-cta">
-          <img src="imgs/toco-mark.svg" alt="" class="close-watermark" aria-hidden="true">
+          <img src="/imgs/toco-mark.svg" alt="" class="close-watermark" aria-hidden="true">
           <div class="close-content">
-            <h2 class="close-title">PRONTO PARA ENTRAR EM <span class="text-accent">CAMPO</span>?</h2>
+            <h2 class="close-title">Baixe o <span class="text-accent">TOCO</span></h2>
             <p class="close-lead">
-              Baixe o executável portátil para Windows 10/11 64-bit. Gratuito, leve e sem coleta de dados.
+              É de graça e funciona no Windows 10 e 11 de 64 bits.
             </p>
             <div class="close-actions">
               <button type="button" class="btn-primary btn-lg" data-open-download>
@@ -546,7 +565,7 @@
                 <span id="close-download-label">Baixar TOCO</span>
               </button>
               <button type="button" class="btn-secondary btn-lg" data-open-changelog>
-                <span>Ver changelogs</span>
+                <span>Ver novidades</span>
               </button>
             </div>
           </div>
@@ -558,27 +577,26 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-brand">
-        <img src="imgs/toco-brand.svg" alt="TOCO" width="104" height="32">
-        <span>Cliente desktop nativo para HaxBall · Windows 10/11 64-bit</span>
+        <img src="/imgs/toco-brand.svg" alt="TOCO" width="104" height="32">
+        <span>O TOCO não é um produto oficial do HaxBall.</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/guivtl/toco-releases/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-        <a href="https://discord.gg/CnJsDEpt9Y" target="_blank" rel="noopener noreferrer">Discord FSB</a>
-        <a href="https://discord.gg/JHQYHh3XQd" target="_blank" rel="noopener noreferrer">Discord Hostmers</a>
-        <button type="button" class="footer-link-btn" data-open-changelog>Changelogs</button>
+        <a href="https://github.com/guivtl/toco-releases/releases" target="_blank" rel="noopener noreferrer">Todas as versões</a>
+        <button type="button" class="footer-link-btn" data-open-changelog>Novidades</button>
+        <a href="/privacidade">Privacidade</a>
       </div>
     </div>
   </footer>
 
-  <!-- Modal de Download -->
+  <!-- Janela de download -->
   <div class="modal-backdrop" id="download-modal" hidden>
     <div class="toco-dialog" role="dialog" aria-modal="true" aria-labelledby="download-modal-title">
       <div class="toco-dialog-top">
         <div class="dialog-title-group">
-          <img src="imgs/toco-mark.svg" alt="" width="22" height="22" aria-hidden="true">
+          <img src="/imgs/toco-mark.svg" alt="" width="22" height="22" aria-hidden="true">
           <h2 class="toco-dialog-title" id="download-modal-title">Baixar TOCO</h2>
         </div>
-        <button type="button" class="dialog-close" id="close-download-modal-btn" aria-label="Fechar janela de download">✕</button>
+        <button type="button" class="dialog-close" id="close-download-modal-btn" aria-label="Fechar">✕</button>
       </div>
 
       <div class="dialog-release-meta" id="dialog-release-meta">
@@ -588,14 +606,19 @@
       </div>
 
       <div class="toco-notice-list">
-        <div class="toco-notice-item">
-          <h3>Sem coleta de dados</h3>
-          <p>O TOCO não coleta telemetria pessoal. Nick, teclas, perfil e chave de identidade ficam salvos apenas no seu PC.</p>
+        <div class="toco-notice-item" id="sem-windows" hidden>
+          <h3>Ele só roda no Windows</h3>
+          <p>Abra apptoco.com no computador para baixar.</p>
         </div>
 
         <div class="toco-notice-item">
-          <h3>Se o Windows SmartScreen avisar ao abrir</h3>
-          <p>Como o executável portátil ainda não tem certificado comercial da Microsoft, o Windows pode exibir um aviso na primeira abertura.</p>
+          <h3>Não precisa de conta</h3>
+          <p>Seu nick e suas teclas ficam só no seu computador. Se você entrar com o Discord para ver estatísticas, guardamos suas partidas. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
+        </div>
+
+        <div class="toco-notice-item">
+          <h3>O Windows pode mostrar um aviso</h3>
+          <p>Ele aparece na primeira vez, porque o TOCO ainda não tem a assinatura paga que a Microsoft pede. Para abrir:</p>
           <div class="smartscreen-flow">
             <span>Clique em <strong>Mais informações</strong></span>
             <span class="flow-arrow" aria-hidden="true">→</span>
@@ -605,8 +628,8 @@
       </div>
 
       <div class="alt-downloads" id="alt-downloads" hidden>
-        <a href="#" id="zip-download-link" class="alt-link mono">Baixar .zip portátil</a>
-        <a href="#" id="sha-download-link" class="alt-link mono" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+        <a href="#" id="zip-download-link" class="alt-link mono">Baixar em .zip</a>
+        <a href="#" id="sha-download-link" class="alt-link mono" target="_blank" rel="noopener noreferrer">Conferir o arquivo (SHA-256)</a>
       </div>
 
       <div class="toco-dialog-actions">
@@ -618,15 +641,15 @@
     </div>
   </div>
 
-  <!-- Modal de Changelogs -->
+  <!-- Janela de novidades -->
   <div class="modal-backdrop" id="changelog-modal" hidden>
     <div class="toco-dialog changelog-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="toco-dialog-top">
         <div class="dialog-title-group">
-          <img src="imgs/toco-mark.svg" alt="" width="22" height="22" aria-hidden="true">
-          <h2 class="toco-dialog-title" id="modal-title">Changelogs</h2>
+          <img src="/imgs/toco-mark.svg" alt="" width="22" height="22" aria-hidden="true">
+          <h2 class="toco-dialog-title" id="modal-title">Novidades</h2>
         </div>
-        <button type="button" class="dialog-close" id="close-modal-btn" aria-label="Fechar changelogs">✕</button>
+        <button type="button" class="dialog-close" id="close-modal-btn" aria-label="Fechar novidades">✕</button>
       </div>
       <div class="changelog-scroll" id="changelog-list">
         <p class="loading-state">Carregando versões...</p>
@@ -634,6 +657,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="/script.js"></script>
 </body>
 </html>

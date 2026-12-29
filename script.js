@@ -53,7 +53,7 @@ let lastFocusedBeforeModal = null;
 
 function formatBytesToMB(bytes) {
   if (!bytes || Number.isNaN(bytes)) return '—';
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 }
 
 function formatDatePtBR(isoDate) {
@@ -82,7 +82,7 @@ function pickAssets(assets = []) {
 }
 
 function cleanMarkdownNotes(body) {
-  if (!body) return 'Melhorias gerais de desempenho e estabilidade.';
+  if (!body) return 'Esta versão saiu sem lista de mudanças.';
   return body
     .replace(/^#{1,4}\s*/gm, '')
     .replace(/\*\*(.*?)\*\*/g, '$1')
@@ -94,14 +94,14 @@ function cleanMarkdownNotes(body) {
 function renderChangelogs(releases) {
   if (!releases || releases.length === 0) {
     changelogListEl.innerHTML =
-      '<p class="loading-state">Nenhum changelog encontrado.</p>';
+      '<p class="loading-state">Ainda não tem nada aqui.</p>';
     return;
   }
 
   changelogListEl.innerHTML = '';
 
   releases.forEach((rel, index) => {
-    const tag = normalizeTag(rel.tag_name || rel.name || 'Release');
+    const tag = normalizeTag(rel.tag_name || rel.name || '');
     const dateStr = formatDatePtBR(rel.published_at || rel.created_at);
     const notes = cleanMarkdownNotes(rel.body);
 
@@ -462,6 +462,8 @@ if (!prefersReducedMotion && 'IntersectionObserver' in window) {
   registerReveal('.app-nav-wrap');
   registerReveal('.showcase-panels');
   registerReveal('.feature-card', 55);
+  registerReveal('.stats-copy');
+  registerReveal('.stats-stage');
   registerReveal('.community-card', 80);
   registerReveal('.close-cta');
 
@@ -657,11 +659,11 @@ async function loadReleases() {
     const { primary, exe, zip, sha } = pickAssets(latest.assets);
     const publishedDate =
       primary?.updated_at || latest.published_at || latest.created_at;
-    const sizeText = primary ? formatBytesToMB(primary.size) : 'Disponível';
+    const sizeText = primary ? formatBytesToMB(primary.size) : '—';
     const dateText = formatDatePtBR(publishedDate);
 
     if (tag) {
-      pillTextEl.textContent = `TOCO ${tag} disponível para Windows`;
+      pillTextEl.textContent = `TOCO ${tag} para Windows`;
       downloadLabelEl.textContent = `Baixar TOCO ${tag}`;
       closeDownloadLabelEl.textContent = `Baixar TOCO ${tag}`;
       confirmDownloadLabelEl.textContent = exe
@@ -676,15 +678,15 @@ async function loadReleases() {
       dialogVersionSizeEl.textContent = `${sizeText} · ${dateText}`;
     } else {
       confirmDownloadBtnEl.href = latest.html_url || FALLBACK_URL;
-      metaSizeEl.textContent = 'Disponível';
-      dialogVersionSizeEl.textContent = `Windows 64-bit · ${dateText}`;
+      metaSizeEl.textContent = '—';
+      dialogVersionSizeEl.textContent = dateText;
     }
 
     // Secondary portable .zip & SHA256 links if available alongside primary .exe
     let hasAlt = false;
     if (zip && primary && zip.name !== primary.name) {
       zipDownloadLinkEl.href = zip.browser_download_url;
-      zipDownloadLinkEl.textContent = `Baixar .zip portátil (${formatBytesToMB(zip.size)})`;
+      zipDownloadLinkEl.textContent = `Baixar em .zip (${formatBytesToMB(zip.size)})`;
       zipDownloadLinkEl.hidden = false;
       hasAlt = true;
     } else {
@@ -705,14 +707,24 @@ async function loadReleases() {
     renderChangelogs(published);
   } catch (err) {
     console.error('Erro ao carregar releases:', err);
-    metaSizeEl.textContent = 'Portátil';
-    metaDateEl.textContent = 'Recente';
+    metaSizeEl.textContent = '—';
+    metaDateEl.textContent = '—';
     confirmDownloadBtnEl.href = FALLBACK_URL;
     changelogListEl.innerHTML =
-      '<p class="loading-state">Não foi possível carregar os changelogs agora. <a href="' +
+      '<p class="loading-state">Não deu para carregar a lista agora. <a href="' +
       FALLBACK_URL +
-      '" target="_blank" rel="noopener noreferrer" class="alt-link">Abrir no GitHub</a></p>';
+      '" target="_blank" rel="noopener noreferrer" class="alt-link">Ver no GitHub</a></p>';
   }
 }
 
 loadReleases();
+
+// Quem abre pelo celular não consegue usar o arquivo.
+document.getElementById('sem-windows').hidden = /Windows/.test(navigator.userAgent);
+
+// Quem já entrou neste navegador vê o caminho direto para a página dele. A própria página confere o login.
+if (localStorage.getItem('entrou')) {
+  document.querySelectorAll('[data-entrar]').forEach((el) => {
+    el.textContent = el.dataset.entrar || 'Minha conta';
+  });
+}
