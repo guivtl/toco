@@ -238,7 +238,7 @@ function settings(me) {
     await call("PATCH", "/eu", { public: wanted });
     await start();
   }));
-  const address = me.account.public && link(`/u/${me.account.code}`);
+  const address = me.account.public && me.account.code && link(`/u/${me.account.code}`);
   const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
   const others = me.devices.filter((d) => !d.current);
   const names = others.slice(0, 4).map((d) => `${d.kind === "toco" ? "TOCO" : "Navegador"}, usado ${when(d.seen_at)}`).join("; ");
@@ -247,7 +247,7 @@ function settings(me) {
     await start();
   }) }, "Desconectar os outros");
   return card({ id: "conta", class: "stack" }, h("div", { class: "card-head" }, title("Minha conta")), h("div", { class: "settings" },
-    h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, quem tem o link vê seu nome, sua foto, seus números e seus clipes. As salas e os horários em que você joga nunca aparecem.")), open),
+    h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, qualquer pessoa vê seu nome, sua foto, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.")), open),
     address && h("div", {}, h("div", {}, h("strong", {}, "Link do perfil"), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
     h("div", {}, h("div", {}, h("label", { for: "guardar" }, h("strong", {}, "Guardar minhas partidas")), h("p", { class: "muted", id: "guardar-texto" }, "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.")), keep),
     h("div", {}, h("div", {}, h("strong", {}, "Aparelhos conectados"), h("p", { class: "muted" }, others.length ? `Este navegador e mais ${others.length}: ${names}${others.length > 4 ? "…" : "."}` : "Só este navegador.")), others.length > 0 && end),
