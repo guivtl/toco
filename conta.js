@@ -234,6 +234,52 @@ function profileLink({ account }) {
   return account.public && account.code ? link(`/u/${account.code}${account.code.endsWith(".") ? "/" : ""}`) : null;
 }
 
+/** Editar o perfil. O topo da página mostra na hora como vai ficar, e só o botão guarda. */
+function editor(me, top) {
+  const saved = () => ({ name: me.account.name, bio: me.account.bio, position: me.account.position, color: me.account.color });
+  const draft = saved();
+  const name = h("input", { type: "text", class: "text", id: "nome", maxlength: 24, value: draft.name, placeholder: me.account.discord_name, autocomplete: "off" });
+  const bio = h("input", { type: "text", class: "text", id: "frase", maxlength: 160, value: draft.bio, placeholder: "Ex.: Jogo toda noite no x3", autocomplete: "off" });
+  const count = h("span", { class: "muted" });
+  const send = h("button", { type: "submit", class: "btn-primary btn-sm" }, "Salvar perfil");
+  const undo = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => form.replaceWith(editor(me, top)) }, "Desfazer");
+  const paint = () => {
+    [draft.name, draft.bio] = [name.value.trim() || me.account.discord_name, bio.value.trim()];
+    count.textContent = `${bio.value.length} de 160`;
+    const old = saved();
+    send.disabled = undo.disabled = Object.keys(old).every((k) => old[k] === draft[k]);
+    top.look(draft);
+  };
+  for (const field of [name, bio]) field.addEventListener("input", paint);
+  const pick = (label, options, key) => choice(label, options, draft[key], (v) => {
+    draft[key] = v;
+    paint();
+  });
+  const colors = pick("Cor do topo", Object.entries(COLORS), "color");
+  colors.classList.add("colors");
+  Object.keys(COLORS).forEach((c, i) => colors.children[i].prepend(h("i", { class: `tone-${c}`, "aria-hidden": "true" })));
+  const row = (label, field, more) => h("div", { class: "field" }, h("div", { class: "field-head" }, label, more), field);
+  const form = h("form", { class: "card stack", onsubmit: (e) => {
+    e.preventDefault();
+    act(send, async () => {
+      // Nome igual ao do Discord vai vazio: se ele mudar lá, muda aqui também.
+      const wanted = { ...draft, name: draft.name === me.account.discord_name ? "" : draft.name };
+      Object.assign(me.account, await call("PATCH", "/eu", wanted));
+      person(me);
+      const fresh = editor(me, top);
+      form.replaceWith(fresh);
+      fresh.querySelector(".editor-foot").append(h("span", { class: "saved", role: "status" }, "Perfil salvo."));
+    });
+  } }, h("div", { class: "card-head" }, title("Editar perfil"), h("span", { class: "muted" }, "O topo mostra como fica")),
+    h("div", { class: "fields" }, row(h("label", { for: "nome" }, "Nome"), name), row(h("label", { for: "frase" }, "Frase"), bio, count)),
+    row(h("span", {}, "Posição"), pick("Posição", [["", "Não mostrar"], ...Object.entries(POSITIONS)], "position")),
+    row(h("span", {}, "Cor do topo"), colors),
+    h("p", { class: "muted" }, "A foto é a do seu Discord. Para trocar, mude por lá e entre aqui de novo. Este nome não muda o seu apelido nas salas."),
+    h("div", { class: "editor-foot" }, send, undo));
+  paint();
+  return form;
+}
+
 function settings(me) {
   const keep = h("input", { type: "checkbox", role: "switch", id: "guardar", "aria-describedby": "guardar-texto" });
   keep.checked = me.account.keep_games;
@@ -260,11 +306,17 @@ function settings(me) {
     await start();
   }) }, "Desconectar os outros");
   return card({ class: "stack" }, h("div", { class: "card-head" }, title("Minha conta")), h("div", { class: "settings" },
-    h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, qualquer pessoa vê seu nome, sua foto, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.")), open),
+    h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, qualquer pessoa vê seu nome, sua foto, sua frase, sua posição, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.")), open),
     address && h("div", {}, h("div", {}, h("strong", {}, "Link do perfil"), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
     h("div", {}, h("div", {}, h("label", { for: "guardar" }, h("strong", {}, "Guardar minhas partidas")), h("p", { class: "muted", id: "guardar-texto" }, "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.")), keep),
     h("div", {}, h("div", {}, h("strong", {}, "Aparelhos conectados"), h("p", { class: "muted" }, others.length ? `Este navegador e mais ${others.length}: ${names}${others.length > 4 ? "…" : "."}` : "Só este navegador.")), others.length > 0 && end),
     h("div", {}, h("div", {}, h("strong", {}, "Baixar meus dados"), h("p", { class: "muted" }, "Um arquivo com tudo o que temos sobre você.")), h("a", { class: "btn-secondary btn-sm", href: "/api/eu/dados", download: "meus-dados-toco.json" }, "Baixar")),
+    h("div", {}, h("div", {}, h("strong", {}, "Zerar minhas estatísticas"), h("p", { class: "muted" }, "Apaga todas as partidas e começa do zero. Seus clipes e seu perfil continuam.")),
+      h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Zerar suas estatísticas?", ["Todas as suas partidas, gols, assistências e bumps serão apagados agora. Não dá para desfazer.", "Se quiser guardar uma cópia, cancele e clique antes em Baixar meus dados."], "Zerar para sempre", async () => {
+        await call("POST", "/eu/zerar", { zerar: true });
+        await start();
+        main.prepend(note("Suas estatísticas foram zeradas. A próxima partida já conta.", "good"));
+      }) }, "Zerar")),
     h("div", {}, h("div", {}, h("strong", {}, "Excluir minha conta"), h("p", { class: "muted" }, "Apaga a conta, as partidas e os clipes. Não dá para desfazer.")),
       h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Excluir sua conta?", ["Sua conta, todas as suas partidas, seus clipes no ar e os aparelhos conectados serão apagados agora. Não dá para desfazer.", "Isso não tira você do nosso servidor no Discord. Se quiser sair de lá, saia pelo próprio Discord."], "Excluir para sempre", async () => {
         await call("DELETE", "/eu", { excluir: true });
@@ -296,19 +348,19 @@ function person({ account, photo }) {
 let turn = 0;
 function page(me, clips, welcome) {
   person(me);
-  const [body, games, picked] = [h("div", { class: "account" }), h("div", { class: "account" }), h("div")];
+  const [body, games, mine, picked] = [h("div", { class: "account" }), h("div", { class: "account" }), h("div", { class: "account" }), h("div")];
   const place = (g) => [h("strong", {}, roomName(g)), h("span", {}, when(g.started_at))];
   const all = h("button", { type: "button", class: "plain", onclick: () => top.go("partidas") }, "Ver todas");
   const pick = h("button", { type: "button", class: "plain", onclick: () => top.go("clipes") }, "Escolher");
   // O mesmo topo de clipes que os outros veem no perfil.
   const spot = (data) => picked.replaceChildren(...[spotlight(data, pick)].filter(Boolean));
   const load = async (days) => {
-    const mine = ++turn;
+    const asked = ++turn;
     for (const box of [body, games]) box.classList.add("busy");
     try {
       const query = `dias=${days}&fuso=${zone}`;
       const [data, first] = await Promise.all([call("GET", `/resumo?${query}`), call("GET", `/partidas?${query}`)]);
-      if (mine !== turn) return; // Trocou de período antes da resposta.
+      if (asked !== turn) return; // Trocou de período antes da resposta.
       top.fill(data.totals, data.recent);
       if (data.totals.games) {
         body.replaceChildren(picked, columns([gameTable(first.games.slice(0, 8), place, all), evolution(data, days), week(data.hours)], [outcome(data.totals), numbers(data.totals), records(data.totals, data), rooms(data.rooms)]));
@@ -319,16 +371,22 @@ function page(me, clips, welcome) {
       }
     } catch (e) {
       if (e.status === 401) return gate("Sua sessão terminou. Entre de novo.");
-      if (mine === turn) body.replaceChildren(note(e.message, "bad"));
+      if (asked === turn) body.replaceChildren(note(e.message, "bad"));
     }
     for (const box of [body, games]) box.classList.remove("busy");
   };
   const address = profileLink(me);
-  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link do perfil");
-  const top = player({ name: me.account.name, user: me.account.code, photo: me.photo, since: me.account.created_at, tools: share ? [share] : [] }, [
+  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
+  const edit = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => {
+    top.go("conta");
+    document.getElementById("nome").focus();
+  } }, "Editar perfil");
+  const { name, code: user, bio, position, color, created_at: since } = me.account;
+  const top = player({ name, user, bio, position, color, since, photo: me.photo, tools: [edit, share].filter(Boolean) }, [
     ["geral", "Visão geral", body, true], ["partidas", "Partidas", games, true],
-    ["clipes", "Clipes", clipsCard(clips, me, spot), false], ["conta", "Conta", settings(me), false],
+    ["clipes", "Clipes", clipsCard(clips, me, spot), false], ["conta", "Conta", mine, false],
   ], load);
+  mine.append(editor(me, top), settings(me));
   main.replaceChildren(...[welcome && note(welcome, "good"), top.box, ...top.panels].filter(Boolean));
   spot(clips);
   void load(0);

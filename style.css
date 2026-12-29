@@ -1887,13 +1887,21 @@ body:has(main.account) {
   --wrap-max: 1280px;
 }
 
+.tone-vermelho { --tone: 244, 16, 48; }
+.tone-laranja { --tone: 240, 124, 28; }
+.tone-verde { --tone: 38, 178, 124; }
+.tone-azul { --tone: 52, 138, 255; }
+.tone-roxo { --tone: 152, 88, 240; }
+.tone-cinza { --tone: 158, 152, 164; }
+
 .player {
   position: relative;
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(ellipse 46% 150% at 0% 0%, rgba(244, 16, 48, 0.3) 0%, transparent 70%),
-    linear-gradient(90deg, #1B1115 0%, var(--bg-panel) 62%);
-  border: 1px solid rgba(244, 16, 48, 0.26);
+    radial-gradient(ellipse 46% 150% at 0% 0%, rgba(var(--tone), 0.3) 0%, transparent 70%),
+    linear-gradient(90deg, rgba(var(--tone), 0.06) 0%, transparent 62%),
+    var(--bg-panel);
+  border: 1px solid rgba(var(--tone), 0.28);
   overflow: hidden;
 }
 
@@ -1941,7 +1949,7 @@ body:has(main.account) {
   height: 112px;
   margin: 4px;
   font-size: 42px;
-  box-shadow: 0 0 0 3px var(--bg-app), 0 0 0 6px var(--accent);
+  box-shadow: 0 0 0 3px var(--bg-app), 0 0 0 6px rgb(var(--tone, 244, 16, 48));
 }
 
 .face.big img {
@@ -1973,6 +1981,14 @@ body:has(main.account) {
   color: var(--text-secondary);
 }
 
+.player-who .player-bio {
+  display: block;
+  max-width: 62ch;
+  margin-top: 10px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
 .player-side {
   display: flex;
   flex-direction: column;
@@ -1996,10 +2012,14 @@ body:has(main.account) {
   display: none;
 }
 
-.player-last div,
-.player-tools {
+.player-last div {
   display: flex;
   gap: 4px;
+}
+
+.player-tools {
+  display: flex;
+  gap: 8px;
 }
 
 .badge {
@@ -2899,6 +2919,72 @@ td.n {
   margin-top: 18px;
 }
 
+/* Editar perfil */
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field input.text {
+  margin: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field-head .muted {
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+form .choice {
+  border-radius: 21px;
+}
+
+.colors button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.colors i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgb(var(--tone));
+}
+
+.editor-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.saved {
+  margin-left: 6px;
+  color: #5FDBA0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* Minha conta */
 .settings {
   margin-top: 6px;
@@ -3186,6 +3272,10 @@ main.prose > div {
 }
 
 @media (max-width: 560px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .player-top {
     gap: 14px 18px;
     padding: 20px 18px;
@@ -3220,7 +3310,7 @@ main.prose > div {
     width: 76px;
     height: 76px;
     font-size: 30px;
-    box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--accent);
+    box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px rgb(var(--tone, 244, 16, 48));
   }
 
   .player-stats div {

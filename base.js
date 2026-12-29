@@ -290,11 +290,14 @@ function badge(g) {
   return h("span", { class: `badge ${resultOf(g)}`, title: `${name}, ${g.mine} a ${g.theirs}` }, h("span", { "aria-hidden": "true" }, letter), h("span", { class: "sr" }, `${name}, ${g.mine} a ${g.theirs}`));
 }
 
+const POSITIONS = { goleiro: "Goleiro", defensor: "Defensor", meio: "Meio-campo", atacante: "Atacante" };
+const COLORS = { vermelho: "Vermelho", laranja: "Laranja", verde: "Verde", azul: "Azul", roxo: "Roxo", cinza: "Cinza" };
+
 /**
  * Topo do perfil: quem é, as últimas partidas, os números principais e as abas.
  * `tabs` é uma lista de [nome, texto, conteúdo]. O topo é montado uma vez; `fill` troca só os números.
  */
-function player({ name, user, photo, since, tools }, tabs, change) {
+function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
   const last = h("div", { class: "player-last" });
   const strip = h("dl", { class: "player-stats" });
   const month = new Date(since * 1000).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -324,10 +327,10 @@ function player({ name, user, photo, since, tools }, tabs, change) {
     } }, text));
   }
   const period = choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, change);
-  const box = h("section", { class: "player", "aria-label": `Perfil de ${name}` },
+  const [picture, who] = [h("div"), h("div", { class: "player-who" })];
+  const box = h("section", {},
     h("div", { class: "player-top" },
-      face(name, photo, true),
-      h("div", { class: "player-who" }, h("h1", {}, name), h("p", {}, user && h("span", {}, `@${user}`), h("span", {}, `No TOCO desde ${month}`))),
+      picture, who,
       h("div", { class: "player-side" }, last, tools?.length > 0 && h("div", { class: "player-tools" }, tools))),
     strip,
     h("div", { class: "player-bar" }, bar, period));
@@ -344,7 +347,16 @@ function player({ name, user, photo, since, tools }, tabs, change) {
     strip.replaceChildren(...[["Partidas", num(t.games)], ["Vitórias", winRate(t)], ["Gols", num(t.goals)], ["Gols por partida", per(t.goals)], ["Assistências", num(t.assists)], ["Bumps", num(t.bumps)]]
       .map(([what, value]) => h("div", {}, h("dt", {}, what), h("dd", {}, value))));
   };
-  return { box, fill, go, panels: tabs.map(([, , panel]) => panel) };
+  /** Mostra o que a pessoa escreveu no perfil. A tela de editar usa isto como prévia. */
+  const look = (p) => {
+    // Só cor e posição da lista: o que vem de fora nunca vira classe nem texto solto.
+    box.className = `player tone-${Object.hasOwn(COLORS, p.color) ? p.color : "vermelho"}`;
+    box.setAttribute("aria-label", `Perfil de ${p.name}`);
+    if (!photo || !picture.firstChild) picture.replaceChildren(face(p.name, photo, true));
+    who.replaceChildren(h("h1", {}, p.name), h("p", {}, user && h("span", {}, `@${user}`), Object.hasOwn(POSITIONS, p.position) && h("span", {}, POSITIONS[p.position]), h("span", {}, `No TOCO desde ${month}`)), ...(p.bio ? [h("p", { class: "player-bio" }, p.bio)] : []));
+  };
+  look({ name, ...rest });
+  return { box, fill, go, look, panels: tabs.map(([, , panel]) => panel) };
 }
 
 /** Partidas em tabela, da mais nova para a mais antiga. `where` põe a sala e o horário, que só o dono vê. */
