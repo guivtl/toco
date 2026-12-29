@@ -313,7 +313,7 @@ function settings(me) {
     h("div", {}, h("div", {}, h("strong", {}, "Baixar meus dados"), h("p", { class: "muted" }, "Um arquivo com tudo o que temos sobre você.")), h("a", { class: "btn-secondary btn-sm", href: "/api/eu/dados", download: "meus-dados-toco.json" }, "Baixar")),
     h("div", {}, h("div", {}, h("strong", {}, "Zerar minhas estatísticas"), h("p", { class: "muted" }, "Apaga todas as partidas e começa do zero. Seus clipes e seu perfil continuam.")),
       h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Zerar suas estatísticas?", ["Todas as suas partidas, gols, assistências e bumps serão apagados agora. Não dá para desfazer.", "Se quiser guardar uma cópia, cancele e clique antes em Baixar meus dados."], "Zerar para sempre", async () => {
-        await call("POST", "/eu/zerar", { zerar: true });
+        await call("DELETE", "/partidas", { zerar: true });
         await start();
         main.prepend(note("Suas estatísticas foram zeradas. A próxima partida já conta.", "good"));
       }) }, "Zerar")),
