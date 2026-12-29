@@ -42,6 +42,8 @@ python scripts\site.py
 
 Só vão ao ar `.html`, `.css`, `.js`, `_headers`, fontes, imagens e vídeos. Os documentos desta pasta ficam de fora.
 
+O endereço antigo, `guivtl.github.io/toco`, só leva para `apptoco.com`. A página dele fica na branch `gh-pages`. Não junte essa branch com a `main`.
+
 ## Para mexer
 
 As regras de código, ícones e segurança estão em [AGENTS.md](AGENTS.md).
