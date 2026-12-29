@@ -1912,6 +1912,11 @@ main.account > .head {
   font-size: 108px;
 }
 
+/* O 1 desta letra nasce com um vão à esquerda. Sem isto, ele fica torto em relação ao texto de baixo. */
+.goals.one {
+  margin-left: -0.12em;
+}
+
 .total .goals + p {
   margin-top: 6px;
   font-size: 16px;

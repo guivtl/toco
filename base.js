@@ -276,7 +276,7 @@ function summary(t) {
     ["Passes", num(t.passes)], ["Chutes", num(t.kicks)], ["Posse de bola", `${t.ball_share}%`], ["Tempo em campo", time(t.seconds)],
   ];
   return card({ class: "total", "aria-label": "Resumo" },
-    h("div", {}, h("p", { class: "goals" }, num(t.goals)), h("p", {}, `${t.goals === 1 ? "gol" : "gols"} em ${many(t.games, "partida", "partidas")}`)),
+    h("div", {}, h("p", { class: `goals${num(t.goals)[0] === "1" ? " one" : ""}` }, num(t.goals)), h("p", {}, `${t.goals === 1 ? "gol" : "gols"} em ${many(t.games, "partida", "partidas")}`)),
     h("dl", { class: "facts" }, facts.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value)))));
 }
 
