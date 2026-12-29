@@ -70,7 +70,10 @@ async function call(method, path, body) {
   return data;
 }
 
-const title = (text, id) => h("h2", { class: "card-title", id }, text);
+/** Desenho de `imgs/icones.svg`. Vai sempre ao lado de um texto, porque sozinho não diz nada a um leitor de tela. */
+const icon = (name) => svg(() => h("svg", { class: "icon", "aria-hidden": "true" }, h("use", { href: `/imgs/icones.svg#${name}` })));
+const label = (name, text) => [icon(name), h("span", {}, text)];
+const title = (name, text) => h("h2", { class: "card-title" }, label(name, text));
 const card = (props, ...kids) => h("section", { ...props, class: `card ${props.class ?? ""}` }, ...kids);
 const note = (text, tone = "") => h("p", { class: `note ${tone}`, role: tone === "bad" ? "alert" : "status" }, text);
 function choice(label, options, value, pick) {
@@ -85,15 +88,14 @@ function choice(label, options, value, pick) {
 }
 
 async function copy(button, text) {
-  const before = button.textContent;
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = "Link copiado";
+    button.replaceChildren(...label("certo", "Copiado"));
   } catch {
     // Alguns navegadores bloqueiam a cópia. A pessoa ainda consegue copiar à mão.
     prompt("Copie o link:", text);
   }
-  setTimeout(() => (button.textContent = before), 2000);
+  setTimeout(() => button.replaceChildren(...label("link", "Copiar link")), 2000);
 }
 
 /** Foto do Discord, com a letra do nome enquanto ela não chega. */
@@ -265,15 +267,16 @@ function evolution(data, days) {
     paint();
   });
   paint();
-  return card({}, h("div", { class: "card-head" }, title("Evolução"), swap), h("div", { class: "chart-tools" }, pick, mode), place);
+  return card({}, h("div", { class: "card-head" }, title("grafico", "Evolução"), swap), h("div", { class: "chart-tools" }, pick, mode), place);
 }
 function swapper(change) {
   let table = false;
+  const words = () => (table ? label("grafico", "Ver gráfico") : label("tabela", "Ver em tabela"));
   const button = h("button", { type: "button", class: "plain", onclick: () => {
     table = !table;
-    button.textContent = table ? "Ver gráfico" : "Ver em tabela";
+    button.replaceChildren(...words());
     change(table);
-  } }, "Ver em tabela");
+  } }, words());
   return button;
 }
 
@@ -291,6 +294,7 @@ function badge(g) {
 }
 
 const POSITIONS = { goleiro: "Goleiro", defensor: "Defensor", meio: "Meio-campo", atacante: "Atacante" };
+const TAB_ICONS = { geral: "grafico", partidas: "lista", clipes: "filme", conta: "ajustes" };
 const COLORS = { vermelho: "Vermelho", laranja: "Laranja", verde: "Verde", azul: "Azul", roxo: "Roxo", cinza: "Cinza" };
 
 /**
@@ -324,7 +328,7 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
       const next = (tabs.findIndex(([tab]) => tab === id) + way + tabs.length) % tabs.length;
       go(tabs[next][0]);
       bar.children[next].focus();
-    } }, text));
+    } }, label(TAB_ICONS[id], text)));
   }
   const period = choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, change);
   const [picture, who] = [h("div"), h("div", { class: "player-who" })];
@@ -362,7 +366,7 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
 /** Partidas em tabela, da mais nova para a mais antiga. `where` põe a sala e o horário, que só o dono vê. */
 function gameTable(list, where, foot) {
   const cells = [["Gols", (g) => num(g.goals)], ["Assist.", (g) => num(g.assists)], ["Bumps", (g) => num(g.bumps)], ["Passes", (g) => num(g.passes), "less"], ["Chutes", (g) => num(g.kicks), "less"], ["Posse", (g) => `${g.ball_share}%`, "less"], ["Tempo", (g) => clock(g.seconds), "less"]];
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title(list.length === 1 ? "Última partida" : "Últimas partidas"), foot),
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", list.length === 1 ? "Última partida" : "Últimas partidas"), foot),
     h("table", { class: `games ${where ? "with-room" : ""}` },
       h("thead", {}, h("tr", {}, h("th", {}, "Placar"), where && h("th", { class: "room" }, "Sala"), cells.map(([name, , less]) => h("th", { class: `n ${less ?? ""}` }, name)))),
       h("tbody", {}, list.map((g) => h("tr", { class: resultOf(g) }, h("td", {}, h("div", { class: "score" }, badge(g), h("strong", { "aria-hidden": "true" }, `${g.mine} : ${g.theirs}`))), where && h("td", { class: "room" }, where(g)),
@@ -384,7 +388,7 @@ function outcome(t) {
       from += long;
       return arc;
     })));
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Resultados")),
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("trofeu", "Resultados")),
     h("div", { class: "outcome" }, h("div", { class: "donut" }, ring, h("p", {}, h("strong", {}, winRate(t)), h("span", {}, "vitórias"))),
       h("ul", {}, parts.map(([tone, n, one, more]) => h("li", {}, h("i", { class: tone }), h("strong", {}, num(n)), n === 1 ? one : more)))),
     t.games > ended && h("p", { class: "muted" }, `${many(t.games - ended, "partida ficou", "partidas ficaram")} de fora: saída antes do fim.`));
@@ -393,7 +397,7 @@ function outcome(t) {
 /** Total e média de cada número. */
 function numbers(t) {
   const rows = [["Gols", t.goals], ["Assistências", t.assists], ["Bumps", t.bumps], ["Passes", t.passes], ["Chutes", t.kicks], t.own_goals > 0 && ["Gols contra", t.own_goals]].filter(Boolean);
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Números")),
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("numeros", "Números")),
     h("table", { class: "numbers" }, h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr" }, "Número")), h("th", { class: "n" }, "Total"), h("th", { class: "n" }, "Por partida"))),
       h("tbody", {}, rows.map(([name, n]) => h("tr", {}, h("td", {}, name), h("td", { class: "n" }, num(n)), h("td", { class: "n" }, rate(n / t.games)))))));
 }
@@ -402,7 +406,7 @@ function records(t, data) {
   const top = data.days.reduce((a, b) => (b.goals > (a?.goals ?? 0) ? b : a), null);
   const rows = [["Mais gols em uma partida", num(t.best)], ["Vitórias seguidas", num(t.streak)], top && ["Mais gols em um dia", num(top.goals), dayDate(top.day, { day: "numeric", month: "short" })],
     ["Posse de bola", `${t.ball_share}%`], ["Tempo em campo", time(t.seconds)]].filter(Boolean);
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Marcas")),
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("medalha", "Marcas")),
     h("dl", { class: "records" }, rows.map(([name, value, more]) => h("div", {}, h("dt", {}, name, more && h("span", {}, more)), h("dd", {}, value)))));
 }
 
@@ -417,7 +421,7 @@ function spotlight(data, more) {
   const listed = data.clips.filter((c) => c.listed);
   const pinned = listed.filter((c) => c.pinned);
   const some = (pinned.length ? pinned : listed).slice(0, 4);
-  return some.length > 0 && card({ class: "stack" }, h("div", { class: "card-head" }, title(pinned.length ? "Clipes em destaque" : "Clipes"), more), h("ul", { class: `clips top top-${some.length}` }, some.map((c) => clipCard(c, data.now))));
+  return some.length > 0 && card({ class: "stack" }, h("div", { class: "card-head" }, title(pinned.length ? "estrela-cheia" : "filme", pinned.length ? "Clipes em destaque" : "Clipes"), more), h("ul", { class: `clips top top-${some.length}` }, some.map((c) => clipCard(c, data.now))));
 }
 
 /** `tools` são os botões de quem é dono. Sem eles, o cartão só abre o clipe. */
@@ -425,7 +429,7 @@ function clipCard(c, now, tools) {
   const img = h("img", { src: c.cover, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
   img.addEventListener("error", () => img.remove());
   return h("li", { class: "clip" },
-    h("a", { class: "clip-cover", href: `/c/${c.id}`, "aria-label": `Ver o clipe ${c.title}` }, img, tools && c.pinned && h("span", { class: "clip-pin" }, "Destaque"), h("span", { class: "clip-time" }, clock(Math.round(c.seconds)))),
+    h("a", { class: "clip-cover", href: `/c/${c.id}`, "aria-label": `Ver o clipe ${c.title}` }, img, tools && c.pinned && h("span", { class: "clip-pin" }, label("estrela-cheia", "Destaque")), h("span", { class: "clip-time" }, clock(Math.round(c.seconds)))),
     h("div", { class: "clip-info" }, h("strong", {}, c.title), h("p", { class: "muted" }, `Some em ${left(c.expires_at - now)}`)),
     tools && h("div", { class: "clip-tools" }, tools));
 }

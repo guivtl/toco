@@ -59,7 +59,7 @@ function gate(message) {
     h("h1", { class: "section-title" }, linking() ? "Entre para conectar o " : "Entre para ver suas ", h("span", { class: "text-accent" }, linking() ? "TOCO" : "estatísticas")),
     h("p", {}, "O login é pelo Discord. Ele nos conta seu nome, sua foto e o número da sua conta. Não recebemos sua senha, seu e-mail nem suas mensagens."),
     h("p", {}, "Quem cria a conta entra também no servidor do TOCO no Discord. Se não quiser ficar, é só sair de lá: a conta continua."),
-    h("a", { class: "btn-discord btn-lg", href: "/api/entrar" }, "Entrar com o Discord"),
+    h("a", { class: "btn-discord btn-lg", href: "/api/entrar" }, label("discord", "Entrar com o Discord")),
     h("p", { class: "muted" }, "Veja o que fica guardado em ", h("a", { href: "/privacidade" }, "Privacidade"), ".")));
 }
 
@@ -109,7 +109,7 @@ function week(hours) {
       h("div", { class: "week-foot" }, say, h("span", { class: "week-scale", "aria-hidden": "true" }, "menos", [0, 1, 2, 3, 4].map((n) => h("i", { class: `level-${n}` })), "mais"))));
   place.addEventListener("pointerleave", () => (say.textContent = rest));
   paint();
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Quando você joga"), swapper((on) => {
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("relogio", "Quando você joga"), swapper((on) => {
     table = on;
     paint();
   })), place);
@@ -131,7 +131,7 @@ function rooms(list) {
       h("tbody", {}, list.map((r) => h("tr", {}, h("td", {}, roomName(r), partner(r)), h("td", { class: "n" }, num(r.games)), h("td", { class: "n" }, num(r.wins)), h("td", { class: "n" }, num(r.goals)), h("td", { class: "n" }, num(r.assists)), h("td", { class: "n" }, when(r.last)))))))
     : h("ol", { class: "rooms" }, rows(list.slice(0, 5))));
   paint(false);
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Suas salas"), swapper(paint)), place);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("sala", "Suas salas"), swapper(paint)), place);
 }
 
 function game(g) {
@@ -166,15 +166,15 @@ function matches(first, days) {
       last = next.games.at(-1)?.started_at;
     }
     show();
-  }) }, "Ver mais antigas");
+  }) }, label("relogio", "Ver mais antigas"));
   show();
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Todas as partidas")), h("p", { class: "muted" }, "Clique em uma partida para ver os detalhes."), list, more);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", "Todas as partidas")), h("p", { class: "muted" }, "Clique em uma partida para ver os detalhes."), list, more);
 }
 
 function empty(days) {
   if (days) return card({}, h("p", {}, `Nenhuma partida nos últimos ${days} dias. Escolha um período maior.`));
   const step = (n, name, text) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("strong", {}, name), h("p", { class: "muted" }, text)));
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Ainda não tem partida aqui")),
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", "Ainda não tem partida aqui")),
     h("ol", { class: "steps" },
       step("1", "Atualize o TOCO", "As partidas são guardadas a partir da próxima versão. Ela ainda não saiu."),
       step("2", "Entre com o Discord", "O TOCO pede o login ao abrir. Use a mesma conta deste site."),
@@ -189,7 +189,7 @@ function clipsCard(first, me, changed) {
   const box = card({ class: "stack" });
   const paint = (data) => {
     const { hours, clips } = data.plan;
-    box.replaceChildren(h("div", { class: "card-head" }, title("Seus clipes"), data.clips.length > 0 && h("span", { class: "muted" }, `${data.clips.length} de ${clips}`)),
+    box.replaceChildren(h("div", { class: "card-head" }, title("filme", "Seus clipes"), data.clips.length > 0 && h("span", { class: "muted" }, `${data.clips.length} de ${clips}`)),
       h("p", { class: "muted" }, `Cada clipe fica ${hours} horas no ar e depois some sozinho. Quem tem o link consegue ver. Destaque até 4 para eles abrirem o seu perfil.`),
       data.clips.length ? h("ul", { class: "clips" }, data.clips.map((c) => clipCard(c, data.now, tools(c)))) : h("p", { class: "blank" }, "Nenhum clipe no ar. Na próxima versão do TOCO, abra Clipes, escolha um e clique em Enviar ao site."));
   };
@@ -199,20 +199,20 @@ function clipsCard(first, me, changed) {
     changed(data);
   };
   const tools = (c) => {
-    const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, link(`/c/${c.id}`)) }, "Copiar link");
+    const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, link(`/c/${c.id}`)) }, label("link", "Copiar link"));
     const show = me.account.public && h("button", { type: "button", class: "plain", "aria-pressed": String(c.listed), onclick: () => act(show, async () => {
       await call("PATCH", `/clipes/${c.id}`, { listed: !c.listed });
       await reload();
-    }) }, c.listed ? "Tirar do perfil" : "Pôr no perfil");
+    }) }, c.listed ? label("olho-fechado", "Tirar do perfil") : label("olho", "Pôr no perfil"));
     const pin = h("button", { type: "button", class: "plain", "aria-pressed": String(c.pinned), onclick: () => act(pin, async () => {
       await call("PATCH", `/clipes/${c.id}`, { pinned: !c.pinned });
       await reload();
-    }) }, c.pinned ? "Tirar destaque" : "Destacar");
-    return [share, pin, show, h("button", { type: "button", class: "plain", onclick: () => rename(c, reload) }, "Renomear"),
+    }) }, c.pinned ? label("estrela-cheia", "Tirar destaque") : label("estrela", "Destacar"));
+    return [share, pin, show, h("button", { type: "button", class: "plain", onclick: () => rename(c, reload) }, label("lapis", "Renomear")),
       h("button", { type: "button", class: "plain", onclick: () => ask("Apagar este clipe?", [`“${c.title}” sai do ar agora e o link para de funcionar. O vídeo no seu computador continua lá.`], "Apagar", async () => {
         await call("DELETE", `/clipes/${c.id}`);
         await reload();
-      }) }, "Apagar")];
+      }) }, label("lixeira", "Apagar"))];
   };
   paint(first);
   return box;
@@ -241,8 +241,8 @@ function editor(me, top) {
   const name = h("input", { type: "text", class: "text", id: "nome", maxlength: 24, value: draft.name, placeholder: me.account.discord_name, autocomplete: "off" });
   const bio = h("input", { type: "text", class: "text", id: "frase", maxlength: 160, value: draft.bio, placeholder: "Ex.: Jogo toda noite no x3", autocomplete: "off" });
   const count = h("span", { class: "muted" });
-  const send = h("button", { type: "submit", class: "btn-primary btn-sm" }, "Salvar perfil");
-  const undo = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => form.replaceWith(editor(me, top)) }, "Desfazer");
+  const send = h("button", { type: "submit", class: "btn-primary btn-sm" }, label("certo", "Salvar perfil"));
+  const undo = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => form.replaceWith(editor(me, top)) }, label("desfazer", "Desfazer"));
   const paint = () => {
     [draft.name, draft.bio] = [name.value.trim() || me.account.discord_name, bio.value.trim()];
     count.textContent = `${bio.value.length} de 160`;
@@ -268,9 +268,9 @@ function editor(me, top) {
       person(me);
       const fresh = editor(me, top);
       form.replaceWith(fresh);
-      fresh.querySelector(".editor-foot").append(h("span", { class: "saved", role: "status" }, "Perfil salvo."));
+      fresh.querySelector(".editor-foot").append(h("span", { class: "saved", role: "status" }, label("certo", "Perfil salvo")));
     });
-  } }, h("div", { class: "card-head" }, title("Editar perfil"), h("span", { class: "muted" }, "O topo mostra como fica")),
+  } }, h("div", { class: "card-head" }, title("lapis", "Editar perfil"), h("span", { class: "muted" }, "O topo mostra como fica")),
     h("div", { class: "fields" }, row(h("label", { for: "nome" }, "Nome"), name), row(h("label", { for: "frase" }, "Frase"), bio, count)),
     row(h("span", {}, "Posição"), pick("Posição", [["", "Não mostrar"], ...Object.entries(POSITIONS)], "position")),
     row(h("span", {}, "Cor do topo"), colors),
@@ -298,31 +298,31 @@ function settings(me) {
     await start();
   }));
   const address = profileLink(me);
-  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
+  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, label("link", "Copiar link"));
   const others = me.devices.filter((d) => !d.current);
   const names = others.slice(0, 4).map((d) => `${d.kind === "toco" ? "TOCO" : "Navegador"}, usado ${when(d.seen_at)}`).join("; ");
   const end = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(end, async () => {
     await call("POST", "/sair-dos-outros");
     await start();
-  }) }, "Desconectar os outros");
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Minha conta")), h("div", { class: "settings" },
-    h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, qualquer pessoa vê seu nome, sua foto, sua frase, sua posição, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.")), open),
-    address && h("div", {}, h("div", {}, h("strong", {}, "Link do perfil"), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
-    h("div", {}, h("div", {}, h("label", { for: "guardar" }, h("strong", {}, "Guardar minhas partidas")), h("p", { class: "muted", id: "guardar-texto" }, "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.")), keep),
-    h("div", {}, h("div", {}, h("strong", {}, "Aparelhos conectados"), h("p", { class: "muted" }, others.length ? `Este navegador e mais ${others.length}: ${names}${others.length > 4 ? "…" : "."}` : "Só este navegador.")), others.length > 0 && end),
-    h("div", {}, h("div", {}, h("strong", {}, "Baixar meus dados"), h("p", { class: "muted" }, "Um arquivo com tudo o que temos sobre você.")), h("a", { class: "btn-secondary btn-sm", href: "/api/eu/dados", download: "meus-dados-toco.json" }, "Baixar")),
-    h("div", {}, h("div", {}, h("strong", {}, "Zerar minhas estatísticas"), h("p", { class: "muted" }, "Apaga todas as partidas e começa do zero. Seus clipes e seu perfil continuam.")),
+  }) }, label("sair", "Desconectar os outros"));
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("ajustes", "Minha conta")), h("div", { class: "settings" },
+    h("div", {}, icon("mundo"), h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, qualquer pessoa vê seu nome, sua foto, sua frase, sua posição, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.")), open),
+    address && h("div", {}, icon("link"), h("div", {}, h("strong", {}, "Link do perfil"), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
+    h("div", {}, icon("guardar"), h("div", {}, h("label", { for: "guardar" }, h("strong", {}, "Guardar minhas partidas")), h("p", { class: "muted", id: "guardar-texto" }, "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.")), keep),
+    h("div", {}, icon("aparelhos"), h("div", {}, h("strong", {}, "Aparelhos conectados"), h("p", { class: "muted" }, others.length ? `Este navegador e mais ${others.length}: ${names}${others.length > 4 ? "…" : "."}` : "Só este navegador.")), others.length > 0 && end),
+    h("div", {}, icon("baixar"), h("div", {}, h("strong", {}, "Baixar meus dados"), h("p", { class: "muted" }, "Um arquivo com tudo o que temos sobre você.")), h("a", { class: "btn-secondary btn-sm", href: "/api/eu/dados", download: "meus-dados-toco.json" }, label("baixar", "Baixar"))),
+    h("div", {}, icon("refazer"), h("div", {}, h("strong", {}, "Zerar minhas estatísticas"), h("p", { class: "muted" }, "Apaga todas as partidas e começa do zero. Seus clipes e seu perfil continuam.")),
       h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Zerar suas estatísticas?", ["Todas as suas partidas, gols, assistências e bumps serão apagados agora. Não dá para desfazer.", "Se quiser guardar uma cópia, cancele e clique antes em Baixar meus dados."], "Zerar para sempre", async () => {
         await call("DELETE", "/partidas", { zerar: true });
         await start();
         main.prepend(note("Suas estatísticas foram zeradas. A próxima partida já conta.", "good"));
-      }) }, "Zerar")),
-    h("div", {}, h("div", {}, h("strong", {}, "Excluir minha conta"), h("p", { class: "muted" }, "Apaga a conta, as partidas e os clipes. Não dá para desfazer.")),
+      }) }, label("refazer", "Zerar"))),
+    h("div", {}, icon("lixeira"), h("div", {}, h("strong", {}, "Excluir minha conta"), h("p", { class: "muted" }, "Apaga a conta, as partidas e os clipes. Não dá para desfazer.")),
       h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Excluir sua conta?", ["Sua conta, todas as suas partidas, seus clipes no ar e os aparelhos conectados serão apagados agora. Não dá para desfazer.", "Isso não tira você do nosso servidor no Discord. Se quiser sair de lá, saia pelo próprio Discord."], "Excluir para sempre", async () => {
         await call("DELETE", "/eu", { excluir: true });
         gate();
         main.firstChild.prepend(note("Sua conta foi excluída.", "good"));
-      }) }, "Excluir conta"))));
+      }) }, label("lixeira", "Excluir conta")))));
 }
 
 function person({ account, photo }) {
@@ -335,11 +335,11 @@ function person({ account, photo }) {
       if (e.status !== 409) throw e;
       location.assign("/api/entrar");
     }
-  }) }, "Abrir painel");
+  }) }, label("escudo", "Abrir painel"));
   const out = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(out, async () => {
     await call("POST", "/sair");
     gate();
-  }) }, "Sair");
+  }) }, label("sair", "Sair"));
   corner.replaceChildren(face(account.name, photo), h("span", { class: "name" }, account.name), ...[panel, out].filter(Boolean));
 }
 
@@ -376,11 +376,11 @@ function page(me, clips, welcome) {
     for (const box of [body, games]) box.classList.remove("busy");
   };
   const address = profileLink(me);
-  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
+  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, label("link", "Copiar link"));
   const edit = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => {
     top.go("conta");
     document.getElementById("nome").focus();
-  } }, "Editar perfil");
+  } }, label("lapis", "Editar perfil"));
   const { name, code: user, bio, position, color, created_at: since } = me.account;
   const top = player({ name, user, bio, position, color, since, photo: me.photo, tools: [edit, share].filter(Boolean) }, [
     ["geral", "Visão geral", body, true], ["partidas", "Partidas", games, true],

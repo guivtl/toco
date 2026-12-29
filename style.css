@@ -369,6 +369,19 @@ a {
   transform: translateY(-1px);
 }
 
+/* Ícones: vêm de imgs/icones.svg e usam a cor do texto ao lado. */
+.icon {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.btn-lg .icon {
+  width: 19px;
+  height: 19px;
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -1056,9 +1069,30 @@ main,
   background: #161417;
 }
 
+.feature-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.feature-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: #FF8C9B;
+}
+
+.feature-icon .icon {
+  width: 21px;
+  height: 21px;
+}
+
 .feature-where {
-  align-self: flex-start;
-  margin-bottom: 4px;
   padding: 3px 9px;
   border-radius: 5px;
   background: var(--accent-soft);
@@ -1319,6 +1353,9 @@ main,
 }
 
 .community-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-top: auto;
   padding-top: 6px;
   font-size: 13.5px;
@@ -1714,12 +1751,21 @@ main.prose {
 }
 
 .card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 22px;
   line-height: 1.2;
   letter-spacing: -0.015em;
+}
+
+.card-title .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
 }
 
 .muted {
@@ -1732,6 +1778,9 @@ main.prose {
 }
 
 .plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 0;
   background: none;
   border: none;
@@ -1740,6 +1789,15 @@ main.prose {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+.plain:has(.icon) {
+  text-decoration: none;
+}
+
+.plain .icon {
+  width: 15px;
+  height: 15px;
 }
 
 .plain:hover {
@@ -2090,6 +2148,9 @@ body:has(main.account) {
 }
 
 .tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   position: relative;
   min-height: 60px;
   border: none;
@@ -2099,6 +2160,10 @@ body:has(main.account) {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.tabs button[aria-selected="true"] .icon {
+  color: var(--accent);
 }
 
 .tabs button:hover,
@@ -2611,6 +2676,9 @@ body:has(main.account) {
 }
 
 .clip-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   position: absolute;
   top: 8px;
   left: 8px;
@@ -2619,6 +2687,15 @@ body:has(main.account) {
   background: var(--accent);
   font-size: 12px;
   font-weight: 700;
+}
+
+.clip-pin .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.clip-tools [aria-pressed="true"] use[href$="estrela-cheia"] {
+  color: #FFC24A;
 }
 
 .clip-info {
@@ -2979,6 +3056,9 @@ form .choice {
 }
 
 .saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: 6px;
   color: #5FDBA0;
   font-size: 14px;
@@ -3010,9 +3090,19 @@ form .choice {
   flex: none;
 }
 
-.settings > div > :first-child {
+.settings > div > .icon + div {
   flex: 1;
   min-width: 0;
+}
+
+.settings > div > .icon {
+  width: 38px;
+  height: 38px;
+  margin-right: -14px;
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: #FF8C9B;
 }
 
 .settings strong {
@@ -3329,6 +3419,11 @@ main.prose > div {
     align-self: stretch;
   }
 
+  /* As abas já ocupam a linha inteira. */
+  .tabs .icon {
+    display: none;
+  }
+
   .tabs {
     gap: 22px;
   }
@@ -3350,11 +3445,24 @@ main.prose > div {
   }
 
   .settings > div {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    gap: 12px 14px;
   }
 
-  .settings > div > :first-child {
-    flex: 1 1 200px;
+  .settings > div > .icon {
+    align-self: start;
+    margin-right: 0;
+  }
+
+  .settings > div > button,
+  .settings > div > a {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .settings > div > .icon + div:not(:has(+ input)) {
+    grid-column: 2 / -1;
   }
 
   .stats-sample {

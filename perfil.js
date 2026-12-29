@@ -27,7 +27,7 @@ async function start() {
     body.replaceChildren(...overview(data, days, more));
   };
   let turn = 0;
-  const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, location.origin + location.pathname) }, "Copiar link");
+  const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, location.origin + location.pathname) }, label("link", "Copiar link"));
   const top = player({ ...first, tools: [share] }, tabs, async (days) => {
     const mine = ++turn;
     body.classList.add("busy");
