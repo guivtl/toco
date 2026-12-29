@@ -238,7 +238,8 @@ function settings(me) {
     await call("PATCH", "/eu", { public: wanted });
     await start();
   }));
-  const address = me.account.public && me.account.code && link(`/u/${me.account.code}`);
+  // O Discord e o WhatsApp cortam o ponto no fim de um link. A barra segura ele.
+  const address = me.account.public && me.account.code && link(`/u/${me.account.code}${me.account.code.endsWith(".") ? "/" : ""}`);
   const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
   const others = me.devices.filter((d) => !d.current);
   const names = others.slice(0, 4).map((d) => `${d.kind === "toco" ? "TOCO" : "Navegador"}, usado ${when(d.seen_at)}`).join("; ");
