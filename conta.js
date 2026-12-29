@@ -1,10 +1,6 @@
 "use strict";
 
-// Tudo o que vem do servidor entra na página como texto, nunca como HTML: nome de sala é escrito por qualquer um.
-
-const main = document.getElementById("conteudo");
 const corner = document.getElementById("pessoa");
-const zone = -new Date().getTimezoneOffset();
 
 const ERRORS = {
   desligado: "O login ainda não está ligado. Volte mais tarde.",
@@ -18,71 +14,6 @@ const ERRORS = {
 
 // ---------- Apoio ----------
 
-function h(tag, props, ...kids) {
-  const e = tag === "svg" || h.svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
-  for (const [k, v] of Object.entries(props ?? {})) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  e.append(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
-  return e;
-}
-/** Desenha dentro de um SVG. */
-function svg(draw) {
-  h.svg = true;
-  try {
-    return draw();
-  } finally {
-    h.svg = false;
-  }
-}
-
-const num = (n) => n.toLocaleString("pt-BR");
-const rate = (n) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const many = (n, one, more) => `${num(n)} ${n === 1 ? one : more}`;
-function time(s) {
-  if (s < 3600) return `${Math.floor(s / 60)} min`;
-  const min = Math.floor((s % 3600) / 60);
-  return `${num(Math.floor(s / 3600))} h${min ? ` ${min} min` : ""}`;
-}
-const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-function when(t) {
-  const d = new Date(t * 1000);
-  const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const days = Math.round((start(new Date()) - start(d)) / 86400000);
-  const hour = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (days === 0) return `hoje, ${hour}`;
-  if (days === 1) return `ontem, ${hour}`;
-  return `${d.toLocaleDateString("pt-BR", { day: "numeric", month: "short", ...(days > 300 && { year: "numeric" }) }).replace(".", "")}, ${hour}`;
-}
-
-class Refused extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
-let csrf = "";
-async function call(method, path, body) {
-  let res;
-  try {
-    res = await fetch(`/api${path}`, {
-      method,
-      headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-Csrf": csrf },
-      body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
-    });
-  } catch {
-    throw new Refused(0, "Sem conexão com o servidor. Confira sua internet e tente de novo.");
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Refused(res.status, data.error ?? "Não deu certo. Tente de novo.");
-  return data;
-}
-
-const title = (text, id) => h("h2", { class: "card-title", id }, text);
-const card = (props, ...kids) => h("section", { ...props, class: `card ${props.class ?? ""}` }, ...kids);
-const note = (text, tone = "") => h("p", { class: `note ${tone}`, role: tone === "bad" ? "alert" : "status" }, text);
 /** Roda uma ação de botão. Se falhar, mostra o motivo no topo; se a sessão acabou, volta para o login. */
 async function act(button, work) {
   button.disabled = true;
@@ -98,20 +29,9 @@ async function act(button, work) {
   }
 }
 
-function choice(label, options, value, pick) {
-  const box = h("div", { class: "choice", role: "group", "aria-label": label });
-  for (const [v, text] of options) {
-    box.append(h("button", { type: "button", "aria-pressed": String(v === value), onclick: (e) => {
-      for (const b of box.children) b.setAttribute("aria-pressed", String(b === e.currentTarget));
-      pick(v);
-    } }, text));
-  }
-  return box;
-}
-
 function ask(question, text, action, work) {
   const go = h("button", { type: "button", class: "btn-primary btn-sm" }, action);
-  const box = h("dialog", { class: "toco-dialog", "aria-labelledby": "pergunta" }, h("h2", { class: "toco-dialog-title", id: "pergunta" }, question), ...text.map((t) => h("p", {}, t)),
+  const box = h("dialog", { class: "toco-dialog", "aria-labelledby": "pergunta" }, h("h2", { class: "toco-dialog-title", id: "pergunta" }, question), ...text.map((t) => (typeof t === "string" ? h("p", {}, t) : t)),
     h("div", { class: "toco-dialog-actions" }, h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => box.close() }, "Cancelar"), go));
   go.addEventListener("click", () => act(go, async () => {
     try {
@@ -123,6 +43,7 @@ function ask(question, text, action, work) {
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
   box.showModal();
+  return box;
 }
 
 // ---------- Entrar ----------
@@ -151,166 +72,66 @@ function linking() {
 }
 function connect(me, request) {
   sessionStorage.removeItem("ligar");
-  ask("Conectar o TOCO a esta conta?", [`As partidas jogadas neste computador vão aparecer na conta de ${me.account.name}.`, "Só continue se foi você que clicou em Conectar no TOCO."], "Conectar", async () => {
+  ask("Conectar o TOCO a esta conta?", [`As partidas jogadas neste computador vão aparecer na conta de ${me.account.name}.`, "Só continue se foi você que clicou em Entrar com o Discord dentro do TOCO."], "Conectar", async () => {
     const { codigo } = await call("POST", "/ligar", { desafio: request.challenge });
     location.assign(`http://127.0.0.1:${request.port}/volta?codigo=${encodeURIComponent(codigo)}`);
   });
 }
 
-// ---------- Gráfico ----------
-
-const dayDate = (day, options) => new Date(day * 86400000).toLocaleDateString("pt-BR", { timeZone: "UTC", ...options }).replaceAll(".", "");
-
-/** Um item por dia, com os dias vazios. Período longo vira um item por mês. */
-function series(data, days) {
-  const first = days ? data.today - days + 1 : (data.days[0]?.day ?? data.today);
-  const zero = () => ({ games: 0, goals: 0, assists: 0 });
-  const add = (to, d) => ["games", "goals", "assists"].forEach((k) => (to[k] += d[k]));
-  if (data.today - first < 92) {
-    const out = Array.from({ length: Math.max(7, data.today - first + 1) }, (_, i) => {
-      const day = data.today - Math.max(6, data.today - first) + i;
-      return { ...zero(), day, short: dayDate(day, { day: "numeric", month: "short" }).replace(" de ", " "), long: dayDate(day, { weekday: "long", day: "numeric", month: "long" }) };
-    });
-    for (const d of data.days) add(out[d.day - out[0].day] ?? zero(), d);
-    return { unit: "Dia", list: out };
-  }
-  const out = [];
-  const date = (day) => new Date(day * 86400000);
-  const last = date(data.today);
-  for (const m = date(first); m.setUTCDate(1) <= last; m.setUTCMonth(m.getUTCMonth() + 1)) {
-    const day = m.getTime() / 86400000;
-    out.push({ ...zero(), key: `${m.getUTCFullYear()}-${m.getUTCMonth()}`, short: dayDate(day, { month: "short", year: "2-digit" }).replace(" de ", " "), long: dayDate(day, { month: "long", year: "numeric" }) });
-  }
-  for (const d of data.days) {
-    const m = date(d.day);
-    add(out.find((o) => o.key === `${m.getUTCFullYear()}-${m.getUTCMonth()}`), d);
-  }
-  return { unit: "Mês", list: out };
-}
-
-const METRICS = { goals: ["Gols", "gol", "gols"], assists: ["Assistências", "assistência", "assistências"], games: ["Partidas", "partida", "partidas"] };
-
-function columns(list, metric) {
-  const box = h("div", { class: "chart" });
-  const [name, one, more] = METRICS[metric];
-  const HEIGHT = 220;
-  const [top, right, bottom, left] = [8, 4, 26, 34];
-  const max = Math.max(4, ...list.map((d) => d[metric]));
-  const ten = 10 ** Math.floor(Math.log10(max / 4));
-  const step = [1, 2, 5, 10].map((n) => n * ten).find((n) => n >= max / 4);
-  const lines = Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step);
-  const y = (v) => HEIGHT - bottom - (v / lines.at(-1)) * (HEIGHT - bottom - top);
-  let on = null;
-
-  function draw(width) {
-    const slot = (width - left - right) / list.length;
-    const wide = Math.max(1, Math.min(26, slot - 2));
-    const x = (i) => left + slot * i + (slot - wide) / 2;
-    const every = Math.ceil(58 / slot);
-    const bars = [];
-    const point = (i) => {
-      if (on !== null) bars[on]?.classList.remove("on");
-      box.querySelector(".tip")?.remove();
-      on = i;
-      if (i === null) return;
-      bars[i]?.classList.add("on");
-      const d = list[i];
-      const tip = h("div", { class: "tip", role: "status" }, h("span", {}, d.long), h("strong", {}, many(d[metric], one, more)),
-        metric !== "games" && h("span", {}, `em ${many(d.games, "partida", "partidas")}`));
-      box.append(tip);
-      const at = x(i) + wide / 2;
-      tip.style.left = `${at > width / 2 ? at - tip.offsetWidth - 16 : at + 16}px`;
-    };
-    const chart = svg(() => h("svg", {
-      width, height: HEIGHT, role: "img", tabindex: 0, "aria-label": `${name} ao longo do período. Use as setas para ler cada valor.`,
-      onpointermove: (e) => point(Math.max(0, Math.min(list.length - 1, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - left) / slot)))),
-      onpointerleave: () => point(null),
-      onfocus: (e) => e.currentTarget.matches(":focus-visible") && point(list.length - 1),
-      onblur: () => point(null),
-      onkeydown: (e) => {
-        const jump = { ArrowLeft: -1, ArrowRight: 1, Home: -list.length, End: list.length }[e.key];
-        if (!jump) return;
-        e.preventDefault();
-        point(Math.max(0, Math.min(list.length - 1, (on ?? list.length - 1) + jump)));
-      },
-    },
-    lines.map((v) => [h("line", { x1: left, x2: width - right, y1: Math.round(y(v)) + 0.5, y2: Math.round(y(v)) + 0.5 }), h("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }, num(v))]),
-    list.map((d, i) => {
-      if (!d[metric]) return (bars.push(null), null);
-      const [px, py, r] = [x(i), y(d[metric]), Math.min(4, wide / 2)];
-      bars.push(h("path", { class: "col", d: `M${px} ${y(0)}V${py + r}q0 ${-r} ${r} ${-r}h${wide - 2 * r}q${r} 0 ${r} ${r}V${y(0)}Z` }));
-      return bars.at(-1);
-    }),
-    list.map((d, i) => (list.length - 1 - i) % every === 0 && x(i) > left + 8 && h("text", { x: Math.min(width - 22, x(i) + wide / 2), y: HEIGHT - 6, "text-anchor": "middle" }, d.short))));
-    box.replaceChildren(chart);
-  }
-  new ResizeObserver(([e]) => {
-    const width = Math.floor(e.contentRect.width);
-    if (width > 0 && box.dataset.width !== String(width)) {
-      box.dataset.width = width;
-      draw(width);
-    }
-  }).observe(box);
-  return box;
-}
-
-function chartSection(data, days) {
-  const { unit, list } = series(data, days);
-  let metric = "goals";
-  let table = false;
-  const place = h("div");
-  const paint = () => {
-    place.replaceChildren(table
-      ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": "Números do período" }, h("table", {},
-        h("thead", {}, h("tr", {}, h("th", {}, unit), h("th", { class: "n" }, "Partidas"), h("th", { class: "n" }, "Gols"), h("th", { class: "n" }, "Assistências"))),
-        h("tbody", {}, list.filter((d) => d.games).reverse().map((d) => h("tr", {}, h("td", {}, d.long), h("td", { class: "n" }, num(d.games)), h("td", { class: "n" }, num(d.goals)), h("td", { class: "n" }, num(d.assists)))))))
-      : columns(list, metric));
-  };
-  const pick = choice("O que mostrar", Object.entries(METRICS).map(([k, v]) => [k, v[0]]), metric, (v) => {
-    metric = v;
-    paint();
-  });
-  const swap = h("button", { type: "button", class: "plain", onclick: () => {
-    table = !table;
-    pick.hidden = table;
-    swap.textContent = table ? "Ver gráfico" : "Ver em tabela";
-    paint();
-  } }, "Ver em tabela");
-  paint();
-  return card({}, h("div", { class: "head" }, title(unit === "Dia" ? "Dia a dia" : "Mês a mês"), h("div", { class: "head" }, pick, swap)), place);
-}
-
 // ---------- Estatísticas ----------
-
-function numbers(t) {
-  const ended = t.wins + t.draws + t.losses;
-  const facts = [
-    ["Gols por partida", rate(t.goals / t.games)], ["Assistências", num(t.assists)], ["Bumps", num(t.bumps)], ["Recorde de gols", num(t.best)],
-    ["Passes", num(t.passes)], ["Chutes", num(t.kicks)], ["Posse de bola", `${t.ball_share}%`], ["Tempo em campo", time(t.seconds)],
-  ];
-  const parts = [["is-win", t.wins, "vitória", "vitórias"], ["is-draw", t.draws, "empate", "empates"], ["is-loss", t.losses, "derrota", "derrotas"]];
-  const bar = h("div", { class: "result", "aria-hidden": "true" }, parts.filter((p) => p[1]).map(([tone, n]) => {
-    const e = h("span", { class: tone });
-    e.style.flexGrow = n;
-    return e;
-  }));
-  return [
-    card({ class: "total", "aria-label": "Resumo" },
-      h("div", {}, h("p", { class: "goals" }, num(t.goals)), h("p", {}, `${t.goals === 1 ? "gol" : "gols"} em ${many(t.games, "partida", "partidas")}`)),
-      h("dl", { class: "facts" }, facts.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value))))),
-    ended > 0 && card({}, title(`${Math.round((t.wins / ended) * 100)}% de vitórias`), bar,
-      h("p", { class: "keys" }, parts.map(([tone, n, one, more]) => h("span", {}, h("i", { class: tone }), many(n, one, more)))),
-      t.games > ended && h("p", { class: "muted" }, `${many(t.games - ended, "partida não entra", "partidas não entram")} aqui porque você saiu antes do fim.`)),
-  ];
-}
 
 const roomName = (r) => r.room ?? "Sala privada";
 const partner = (r) => r.partner && h("span", { class: "tag" }, r.partner);
 
+/** Em que horas da semana a pessoa joga. Mais claro é mais partida. */
+function week(hours) {
+  const names = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const long = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  const at = new Map(hours.map((x) => [`${x.week}-${x.hour}`, x.games]));
+  const max = Math.max(...hours.map((x) => x.games));
+  const level = (n) => (n ? Math.max(1, Math.ceil((n / max) * 4)) : 0);
+  const best = hours.reduce((a, b) => (b.games > a.games ? b : a));
+  const say = h("p", { class: "week-say", role: "status" });
+  const rest = `Mais partidas: ${long[best.week]}, das ${best.hour} h às ${best.hour + 1} h.`;
+  say.textContent = rest;
+  let table = false;
+  const place = h("div");
+  const paint = () => place.replaceChildren(table
+    ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": "Partidas por horário" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, "Dia"), h("th", {}, "Horário"), h("th", { class: "n" }, "Partidas"))),
+      h("tbody", {}, [...hours].sort((a, b) => b.games - a.games).map((x) => h("tr", {}, h("td", {}, long[x.week]), h("td", {}, `${x.hour} h às ${x.hour + 1} h`), h("td", { class: "n" }, num(x.games)))))))
+    : h("div", { class: "week-box" }, h("div", { class: "week", role: "img", "aria-label": rest },
+      names.map((name, d) => [h("span", { class: "week-day" }, name), Array.from({ length: 24 }, (_, hour) => {
+        const n = at.get(`${d}-${hour}`) ?? 0;
+        return h("i", { class: `level-${level(n)}`, onpointerenter: () => (say.textContent = `${long[d][0].toUpperCase()}${long[d].slice(1)}, das ${hour} h às ${hour + 1} h: ${n ? many(n, "partida", "partidas") : "nenhuma"}.`) });
+      })]),
+      h("span"), [0, 6, 12, 18].map((hour) => h("span", { class: "week-hour" }, `${hour} h`))),
+      h("div", { class: "week-foot" }, say, h("span", { class: "week-scale", "aria-hidden": "true" }, "menos", [0, 1, 2, 3, 4].map((n) => h("i", { class: `level-${n}` })), "mais"))));
+  place.addEventListener("pointerleave", () => (say.textContent = rest));
+  paint();
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Quando você joga"), swapper((on) => {
+    table = on;
+    paint();
+  })), place);
+}
+
+/** Salas da mais jogada para a menos. A barra compara as partidas; os outros números ficam na tabela. */
 function rooms(list) {
-  return card({}, title("Últimas salas"), h("div", { class: "scroll" }, h("table", {},
-    h("thead", {}, h("tr", {}, h("th", {}, "Sala"), h("th", { class: "n" }, "Partidas"), h("th", { class: "n" }, "Vitórias"), h("th", { class: "n" }, "Gols"), h("th", { class: "n" }, "Assistências"), h("th", { class: "n" }, "Última vez"))),
-    h("tbody", {}, list.map((r) => h("tr", {}, h("td", {}, roomName(r), partner(r)), h("td", { class: "n" }, num(r.games)), h("td", { class: "n" }, num(r.wins)), h("td", { class: "n" }, num(r.goals)), h("td", { class: "n" }, num(r.assists)), h("td", { class: "n" }, when(r.last))))))));
+  const top = list[0].games;
+  const place = h("div");
+  const rows = (some) => some.map((r) => {
+    const bar = h("span", { class: "room-bar" });
+    bar.style.width = `${Math.max(1.5, (r.games / top) * 100)}%`;
+    return h("li", {}, h("span", { class: "room-name" }, h("span", {}, roomName(r)), partner(r)), h("span", { class: "room-n" }, many(r.games, "partida", "partidas")), h("span", { class: "room-track", "aria-hidden": "true" }, bar),
+      h("span", { class: "muted room-more" }, `${many(r.wins, "vitória", "vitórias")}, ${many(r.goals, "gol", "gols")}. Última vez ${when(r.last)}`));
+  });
+  const paint = (table) => place.replaceChildren(table
+    ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": "Salas" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, "Sala"), h("th", { class: "n" }, "Partidas"), h("th", { class: "n" }, "Vitórias"), h("th", { class: "n" }, "Gols"), h("th", { class: "n" }, "Assistências"), h("th", { class: "n" }, "Última vez"))),
+      h("tbody", {}, list.map((r) => h("tr", {}, h("td", {}, roomName(r), partner(r)), h("td", { class: "n" }, num(r.games)), h("td", { class: "n" }, num(r.wins)), h("td", { class: "n" }, num(r.goals)), h("td", { class: "n" }, num(r.assists)), h("td", { class: "n" }, when(r.last)))))))
+    : h("ol", { class: "rooms" }, rows(list.slice(0, 5))));
+  paint(false);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Salas em que você mais jogou"), swapper(paint)), place);
 }
 
 function game(g) {
@@ -326,23 +147,76 @@ function game(g) {
     h("dl", {}, facts.filter(Boolean).map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value)))));
 }
 
+/** Mostra dez por vez. O servidor manda trinta, então quase sempre o próximo clique não espera nada. */
 function matches(first, days) {
-  const list = h("div", { class: "matches" }, first.games.map(game));
+  let waiting = first.games;
+  let rest = first.more;
+  const list = h("div", { class: "matches" });
+  const show = () => {
+    list.append(...waiting.slice(0, 10).map(game));
+    waiting = waiting.slice(10);
+    more.hidden = !waiting.length && !rest;
+  };
   let last = first.games.at(-1)?.started_at;
-  const more = first.more && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(more, async () => {
-    const next = await call("GET", `/partidas?dias=${days}&fuso=${zone}&antes=${last}`);
-    list.append(...next.games.map(game));
-    last = next.games.at(-1)?.started_at;
-    more.hidden = !next.more;
+  const more = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(more, async () => {
+    if (!waiting.length) {
+      const next = await call("GET", `/partidas?dias=${days}&fuso=${zone}&antes=${last}`);
+      waiting = next.games;
+      rest = next.more;
+      last = next.games.at(-1)?.started_at;
+    }
+    show();
   }) }, "Ver mais antigas");
-  return card({}, title("Partidas"), h("p", { class: "muted" }, "Clique em uma partida para ver os detalhes."), list, more);
+  show();
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Partidas")), h("p", { class: "muted" }, "Clique em uma partida para ver os detalhes."), list, more);
 }
 
 function empty(days) {
   if (days) return card({}, h("p", {}, `Nenhuma partida nos últimos ${days} dias. Escolha um período maior.`));
-  return card({ class: "prose" }, title("Ainda não tem partida aqui"),
-    h("p", {}, "As partidas começam a ser guardadas na próxima versão do TOCO. Quando ela sair, abra Configurações, clique em Conectar conta e jogue."),
-    h("p", {}, "Conta toda partida com gente nos dois times por pelo menos 1 minuto. Treino, replay e sala em que você está sozinho ficam de fora."));
+  const step = (n, name, text) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("strong", {}, name), h("p", { class: "muted" }, text)));
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Ainda não tem partida aqui")),
+    h("ol", { class: "steps" },
+      step("1", "Atualize o TOCO", "As partidas são guardadas a partir da próxima versão. Ela ainda não saiu."),
+      step("2", "Entre com o Discord", "O TOCO pede o login ao abrir. Use a mesma conta deste site."),
+      step("3", "Jogue", "Conta toda partida com gente nos dois times por pelo menos 1 minuto. Treino, replay e sala vazia ficam de fora.")));
+}
+
+// ---------- Clipes ----------
+
+const link = (path) => `${location.origin}${path}`;
+
+function clipsCard(first, me) {
+  const box = card({ class: "stack", id: "clipes" });
+  const paint = (data) => {
+    const { hours, clips } = data.plan;
+    box.replaceChildren(h("div", { class: "card-head" }, title("Seus clipes"), data.clips.length > 0 && h("span", { class: "muted" }, `${data.clips.length} de ${clips}`)),
+      h("p", { class: "muted" }, `Cada clipe fica ${hours} horas no ar e depois some sozinho. Quem tem o link consegue ver.`),
+      data.clips.length ? h("ul", { class: "clips" }, data.clips.map((c) => clipCard(c, data.now, tools(c)))) : h("p", { class: "blank" }, "Nenhum clipe no ar. Na próxima versão do TOCO, abra Clipes, escolha um e clique em Enviar ao site."));
+  };
+  const reload = async () => paint(await call("GET", "/clipes"));
+  const tools = (c) => {
+    const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, link(`/c/${c.id}`)) }, "Copiar link");
+    const show = me.account.public && h("button", { type: "button", class: "plain", "aria-pressed": String(c.listed), onclick: () => act(show, async () => {
+      await call("PATCH", `/clipes/${c.id}`, { listed: !c.listed });
+      await reload();
+    }) }, c.listed ? "Tirar do perfil" : "Pôr no perfil");
+    return [share, show, h("button", { type: "button", class: "plain", onclick: () => rename(c, reload) }, "Renomear"),
+      h("button", { type: "button", class: "plain", onclick: () => ask("Apagar este clipe?", [`“${c.title}” sai do ar agora e o link para de funcionar. O vídeo no seu computador continua lá.`], "Apagar", async () => {
+        await call("DELETE", `/clipes/${c.id}`);
+        await reload();
+      }) }, "Apagar")];
+  };
+  paint(first);
+  return box;
+}
+function rename(c, reload) {
+  const field = h("input", { type: "text", class: "text", maxlength: 80, value: c.title, "aria-label": "Nome do clipe" });
+  const box = ask("Renomear clipe", [field], "Salvar", async () => {
+    await call("PATCH", `/clipes/${c.id}`, { title: field.value });
+    await reload();
+  });
+  field.addEventListener("keydown", (e) => e.key === "Enter" && box.querySelector(".btn-primary").click());
+  field.select();
 }
 
 // ---------- Minha conta ----------
@@ -356,31 +230,38 @@ function settings(me) {
     await call("PATCH", "/eu", { keep_games: wanted });
     keep.checked = wanted;
   }));
+  const open = h("input", { type: "checkbox", role: "switch", id: "publico", "aria-describedby": "publico-texto" });
+  open.checked = me.account.public;
+  open.addEventListener("change", () => act(open, async () => {
+    const wanted = open.checked;
+    open.checked = !wanted;
+    await call("PATCH", "/eu", { public: wanted });
+    await start();
+  }));
+  const address = me.account.public && link(`/u/${me.account.code}`);
+  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
   const others = me.devices.filter((d) => !d.current);
   const names = others.slice(0, 4).map((d) => `${d.kind === "toco" ? "TOCO" : "Navegador"}, usado ${when(d.seen_at)}`).join("; ");
   const end = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(end, async () => {
     await call("POST", "/sair-dos-outros");
     await start();
   }) }, "Desconectar os outros");
-  return card({ id: "conta" }, title("Minha conta"), h("div", { class: "settings" },
+  return card({ id: "conta", class: "stack" }, h("div", { class: "card-head" }, title("Minha conta")), h("div", { class: "settings" },
+    h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, quem tem o link vê seu nome, sua foto, seus números e seus clipes. As salas e os horários em que você joga nunca aparecem.")), open),
+    address && h("div", {}, h("div", {}, h("strong", {}, "Link do perfil"), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
     h("div", {}, h("div", {}, h("label", { for: "guardar" }, h("strong", {}, "Guardar minhas partidas")), h("p", { class: "muted", id: "guardar-texto" }, "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.")), keep),
     h("div", {}, h("div", {}, h("strong", {}, "Aparelhos conectados"), h("p", { class: "muted" }, others.length ? `Este navegador e mais ${others.length}: ${names}${others.length > 4 ? "…" : "."}` : "Só este navegador.")), others.length > 0 && end),
     h("div", {}, h("div", {}, h("strong", {}, "Baixar meus dados"), h("p", { class: "muted" }, "Um arquivo com tudo o que temos sobre você.")), h("a", { class: "btn-secondary btn-sm", href: "/api/eu/dados", download: "meus-dados-toco.json" }, "Baixar")),
-    h("div", {}, h("div", {}, h("strong", {}, "Excluir minha conta"), h("p", { class: "muted" }, "Apaga a conta e todas as partidas. Não dá para desfazer.")),
-      h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Excluir sua conta?", ["Sua conta, todas as suas partidas e os aparelhos conectados serão apagados agora. Não dá para desfazer.", "Isso não tira você do nosso servidor no Discord. Se quiser sair de lá, saia pelo próprio Discord."], "Excluir para sempre", async () => {
+    h("div", {}, h("div", {}, h("strong", {}, "Excluir minha conta"), h("p", { class: "muted" }, "Apaga a conta, as partidas e os clipes. Não dá para desfazer.")),
+      h("button", { type: "button", class: "btn-secondary btn-sm danger", onclick: () => ask("Excluir sua conta?", ["Sua conta, todas as suas partidas, seus clipes no ar e os aparelhos conectados serão apagados agora. Não dá para desfazer.", "Isso não tira você do nosso servidor no Discord. Se quiser sair de lá, saia pelo próprio Discord."], "Excluir para sempre", async () => {
         await call("DELETE", "/eu", { excluir: true });
         gate();
         main.firstChild.prepend(note("Sua conta foi excluída.", "good"));
       }) }, "Excluir conta"))));
 }
 
-function person({ account }) {
+function person({ account, photo }) {
   localStorage.setItem("entrou", "1"); // Só muda o texto do botão na página inicial.
-  const face = h("span", { class: "face", "aria-hidden": "true" }, [...account.name][0].toUpperCase());
-  if (account.avatar && /^\d+$/.test(account.discord_id)) {
-    const img = h("img", { src: `https://cdn.discordapp.com/avatars/${account.discord_id}/${account.avatar}.png?size=64`, alt: "", width: 34, height: 34, referrerpolicy: "no-referrer" });
-    img.addEventListener("load", () => face.replaceChildren(img));
-  }
   const panel = account.admin && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(panel, async () => {
     try {
       location.assign((await call("POST", "/painel")).url);
@@ -394,13 +275,13 @@ function person({ account }) {
     await call("POST", "/sair");
     gate();
   }) }, "Sair");
-  corner.replaceChildren(face, h("span", { class: "name" }, account.name), ...[panel, out].filter(Boolean));
+  corner.replaceChildren(face(account.name, photo), h("span", { class: "name" }, account.name), ...[panel, out].filter(Boolean));
 }
 
 // ---------- Página ----------
 
 let turn = 0;
-function page(me, welcome) {
+function page(me, clips, welcome) {
   person(me);
   const body = h("div", { class: "account" });
   const load = async (days) => {
@@ -410,7 +291,9 @@ function page(me, welcome) {
       const query = `dias=${days}&fuso=${zone}`;
       const [data, first] = await Promise.all([call("GET", `/resumo?${query}`), call("GET", `/partidas?${query}`)]);
       if (mine !== turn) return; // Trocou de período antes da resposta.
-      const sections = data.totals.games ? [...numbers(data.totals), chartSection(data, days), rooms(data.rooms), matches(first, days)] : [empty(days)];
+      const sections = data.totals.games ? [
+        summary(data.totals), pair(results(data.totals, data.recent), week(data.hours)), ...timeline(data, days), rooms(data.rooms), matches(first, days),
+      ] : [empty(days)];
       body.replaceChildren(...sections.filter(Boolean));
     } catch (e) {
       if (e.status === 401) return gate("Sua sessão terminou. Entre de novo.");
@@ -419,8 +302,8 @@ function page(me, welcome) {
     body.classList.remove("busy");
   };
   main.replaceChildren(...[welcome && note(welcome, "good"),
-    h("div", { class: "head" }, h("div", {}, kicker("Minha conta"), h("h1", { class: "section-title" }, "Suas ", h("span", { class: "text-accent" }, "estatísticas"))), choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, load)),
-    body, settings(me)].filter(Boolean));
+    h("div", { class: "head" }, h("div", { class: "hello" }, face(me.account.name, me.photo, true), h("div", {}, kicker("Minha conta"), h("h1", { class: "section-title" }, "Suas ", h("span", { class: "text-accent" }, "estatísticas")))), choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, load)),
+    ...(clips.clips.length ? [clipsCard(clips, me), body] : [body, clipsCard(clips, me)]), settings(me)].filter(Boolean));
   void load(0);
 }
 
@@ -428,12 +311,15 @@ async function start() {
   const query = new URLSearchParams(location.search);
   const asked = location.hash.match(/^#ligar=(\d+\.[\w-]+)$/);
   if (asked) sessionStorage.setItem("ligar", asked[1]);
-  if (location.search || asked) history.replaceState(null, "", "/conta");
+  // O programa manda o navegador de volta para cá quando termina, com um destes dois avisos.
+  const back = { "#pronto": ["Pronto! O TOCO está conectado. Pode voltar para o programa.", "good"], "#falhou": ["O TOCO não conseguiu terminar o login. Volte para o programa e tente de novo.", "bad"] }[location.hash];
+  if (location.search || asked || back) history.replaceState(null, "", "/conta");
   const joined = query.get("nova") === "servidor" ? "Conta criada. Você já está no servidor do TOCO no Discord." : query.has("nova") ? "Conta criada." : "";
   try {
-    const me = await call("GET", "/eu");
+    const [me, clips] = await Promise.all([call("GET", "/eu"), call("GET", "/clipes")]);
     csrf = me.csrf;
-    page(me, joined);
+    page(me, clips, joined);
+    if (back) main.prepend(note(...back));
     const request = linking();
     if (request) connect(me, request);
   } catch (e) {
