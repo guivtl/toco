@@ -131,7 +131,7 @@ function rooms(list) {
       h("tbody", {}, list.map((r) => h("tr", {}, h("td", {}, roomName(r), partner(r)), h("td", { class: "n" }, num(r.games)), h("td", { class: "n" }, num(r.wins)), h("td", { class: "n" }, num(r.goals)), h("td", { class: "n" }, num(r.assists)), h("td", { class: "n" }, when(r.last)))))))
     : h("ol", { class: "rooms" }, rows(list.slice(0, 5))));
   paint(false);
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Salas em que você mais jogou"), swapper(paint)), place);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Suas salas"), swapper(paint)), place);
 }
 
 function game(g) {
@@ -168,7 +168,7 @@ function matches(first, days) {
     show();
   }) }, "Ver mais antigas");
   show();
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Partidas")), h("p", { class: "muted" }, "Clique em uma partida para ver os detalhes."), list, more);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Todas as partidas")), h("p", { class: "muted" }, "Clique em uma partida para ver os detalhes."), list, more);
 }
 
 function empty(days) {
@@ -185,22 +185,30 @@ function empty(days) {
 
 const link = (path) => `${location.origin}${path}`;
 
-function clipsCard(first, me) {
-  const box = card({ class: "stack", id: "clipes" });
+function clipsCard(first, me, changed) {
+  const box = card({ class: "stack" });
   const paint = (data) => {
     const { hours, clips } = data.plan;
     box.replaceChildren(h("div", { class: "card-head" }, title("Seus clipes"), data.clips.length > 0 && h("span", { class: "muted" }, `${data.clips.length} de ${clips}`)),
-      h("p", { class: "muted" }, `Cada clipe fica ${hours} horas no ar e depois some sozinho. Quem tem o link consegue ver.`),
+      h("p", { class: "muted" }, `Cada clipe fica ${hours} horas no ar e depois some sozinho. Quem tem o link consegue ver. Destaque até 4 para eles abrirem o seu perfil.`),
       data.clips.length ? h("ul", { class: "clips" }, data.clips.map((c) => clipCard(c, data.now, tools(c)))) : h("p", { class: "blank" }, "Nenhum clipe no ar. Na próxima versão do TOCO, abra Clipes, escolha um e clique em Enviar ao site."));
   };
-  const reload = async () => paint(await call("GET", "/clipes"));
+  const reload = async () => {
+    const data = await call("GET", "/clipes");
+    paint(data);
+    changed(data);
+  };
   const tools = (c) => {
     const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, link(`/c/${c.id}`)) }, "Copiar link");
     const show = me.account.public && h("button", { type: "button", class: "plain", "aria-pressed": String(c.listed), onclick: () => act(show, async () => {
       await call("PATCH", `/clipes/${c.id}`, { listed: !c.listed });
       await reload();
     }) }, c.listed ? "Tirar do perfil" : "Pôr no perfil");
-    return [share, show, h("button", { type: "button", class: "plain", onclick: () => rename(c, reload) }, "Renomear"),
+    const pin = h("button", { type: "button", class: "plain", "aria-pressed": String(c.pinned), onclick: () => act(pin, async () => {
+      await call("PATCH", `/clipes/${c.id}`, { pinned: !c.pinned });
+      await reload();
+    }) }, c.pinned ? "Tirar destaque" : "Destacar");
+    return [share, pin, show, h("button", { type: "button", class: "plain", onclick: () => rename(c, reload) }, "Renomear"),
       h("button", { type: "button", class: "plain", onclick: () => ask("Apagar este clipe?", [`“${c.title}” sai do ar agora e o link para de funcionar. O vídeo no seu computador continua lá.`], "Apagar", async () => {
         await call("DELETE", `/clipes/${c.id}`);
         await reload();
@@ -221,6 +229,11 @@ function rename(c, reload) {
 
 // ---------- Minha conta ----------
 
+/** Endereço do perfil, se ele estiver aberto. O Discord e o WhatsApp cortam o ponto no fim de um link; a barra segura ele. */
+function profileLink({ account }) {
+  return account.public && account.code ? link(`/u/${account.code}${account.code.endsWith(".") ? "/" : ""}`) : null;
+}
+
 function settings(me) {
   const keep = h("input", { type: "checkbox", role: "switch", id: "guardar", "aria-describedby": "guardar-texto" });
   keep.checked = me.account.keep_games;
@@ -238,8 +251,7 @@ function settings(me) {
     await call("PATCH", "/eu", { public: wanted });
     await start();
   }));
-  // O Discord e o WhatsApp cortam o ponto no fim de um link. A barra segura ele.
-  const address = me.account.public && me.account.code && link(`/u/${me.account.code}${me.account.code.endsWith(".") ? "/" : ""}`);
+  const address = profileLink(me);
   const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link");
   const others = me.devices.filter((d) => !d.current);
   const names = others.slice(0, 4).map((d) => `${d.kind === "toco" ? "TOCO" : "Navegador"}, usado ${when(d.seen_at)}`).join("; ");
@@ -247,7 +259,7 @@ function settings(me) {
     await call("POST", "/sair-dos-outros");
     await start();
   }) }, "Desconectar os outros");
-  return card({ id: "conta", class: "stack" }, h("div", { class: "card-head" }, title("Minha conta")), h("div", { class: "settings" },
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Minha conta")), h("div", { class: "settings" },
     h("div", {}, h("div", {}, h("label", { for: "publico" }, h("strong", {}, "Perfil público")), h("p", { class: "muted", id: "publico-texto" }, "Ligado, qualquer pessoa vê seu nome, sua foto, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.")), open),
     address && h("div", {}, h("div", {}, h("strong", {}, "Link do perfil"), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
     h("div", {}, h("div", {}, h("label", { for: "guardar" }, h("strong", {}, "Guardar minhas partidas")), h("p", { class: "muted", id: "guardar-texto" }, "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.")), keep),
@@ -284,27 +296,41 @@ function person({ account, photo }) {
 let turn = 0;
 function page(me, clips, welcome) {
   person(me);
-  const body = h("div", { class: "account" });
+  const [body, games, picked] = [h("div", { class: "account" }), h("div", { class: "account" }), h("div")];
+  const place = (g) => [h("strong", {}, roomName(g)), h("span", {}, when(g.started_at))];
+  const all = h("button", { type: "button", class: "plain", onclick: () => top.go("partidas") }, "Ver todas");
+  const pick = h("button", { type: "button", class: "plain", onclick: () => top.go("clipes") }, "Escolher");
+  // O mesmo topo de clipes que os outros veem no perfil.
+  const spot = (data) => picked.replaceChildren(...[spotlight(data, pick)].filter(Boolean));
   const load = async (days) => {
     const mine = ++turn;
-    body.classList.add("busy");
+    for (const box of [body, games]) box.classList.add("busy");
     try {
       const query = `dias=${days}&fuso=${zone}`;
       const [data, first] = await Promise.all([call("GET", `/resumo?${query}`), call("GET", `/partidas?${query}`)]);
       if (mine !== turn) return; // Trocou de período antes da resposta.
-      const sections = data.totals.games ? [
-        summary(data.totals), pair(results(data.totals, data.recent), week(data.hours)), ...timeline(data, days), rooms(data.rooms), matches(first, days),
-      ] : [empty(days)];
-      body.replaceChildren(...sections.filter(Boolean));
+      top.fill(data.totals, data.recent);
+      if (data.totals.games) {
+        body.replaceChildren(picked, columns([gameTable(first.games.slice(0, 8), place, all), evolution(data, days), week(data.hours)], [outcome(data.totals), numbers(data.totals), records(data.totals, data), rooms(data.rooms)]));
+        games.replaceChildren(matches(first, days));
+      } else {
+        body.replaceChildren(picked, empty(days));
+        games.replaceChildren(empty(days));
+      }
     } catch (e) {
       if (e.status === 401) return gate("Sua sessão terminou. Entre de novo.");
       if (mine === turn) body.replaceChildren(note(e.message, "bad"));
     }
-    body.classList.remove("busy");
+    for (const box of [body, games]) box.classList.remove("busy");
   };
-  main.replaceChildren(...[welcome && note(welcome, "good"),
-    h("div", { class: "head" }, h("div", { class: "hello" }, face(me.account.name, me.photo, true), h("div", {}, kicker("Minha conta"), h("h1", { class: "section-title" }, "Suas ", h("span", { class: "text-accent" }, "estatísticas")))), choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, load)),
-    ...(clips.clips.length ? [clipsCard(clips, me), body] : [body, clipsCard(clips, me)]), settings(me)].filter(Boolean));
+  const address = profileLink(me);
+  const share = address && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, address) }, "Copiar link do perfil");
+  const top = player({ name: me.account.name, user: me.account.code, photo: me.photo, since: me.account.created_at, tools: share ? [share] : [] }, [
+    ["geral", "Visão geral", body, true], ["partidas", "Partidas", games, true],
+    ["clipes", "Clipes", clipsCard(clips, me, spot), false], ["conta", "Conta", settings(me), false],
+  ], load);
+  main.replaceChildren(...[welcome && note(welcome, "good"), top.box, ...top.panels].filter(Boolean));
+  spot(clips);
   void load(0);
 }
 
@@ -315,7 +341,7 @@ async function start() {
   // O programa manda o navegador de volta para cá quando termina, com um destes dois avisos.
   const back = { "#pronto": ["Pronto! O TOCO está conectado. Pode voltar para o programa.", "good"], "#falhou": ["O TOCO não conseguiu terminar o login. Volte para o programa e tente de novo.", "bad"] }[location.hash];
   if (location.search || asked || back) history.replaceState(null, "", "/conta");
-  const joined = query.get("nova") === "servidor" ? "Conta criada. Você já está no servidor do TOCO no Discord." : query.has("nova") ? "Conta criada." : "";
+  const joined = query.get("nova") === "servidor" ? "Conta criada. Você já está no servidor do TOCO no Discord." : query.get("nova") === "" ? "Conta criada." : "";
   try {
     const [me, clips] = await Promise.all([call("GET", "/eu"), call("GET", "/clipes")]);
     csrf = me.csrf;

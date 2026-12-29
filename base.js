@@ -232,22 +232,31 @@ function plot(list, metric, average) {
   });
 }
 
-/** Cartão de gráfico com a escolha do que mostrar e a troca para tabela. */
-function chartCard(name, list, unit, average, metrics) {
-  let metric = metrics[0];
-  let table = false;
+/** Cartão da evolução: o que mostrar, total ou média por partida, e a troca para tabela. */
+function evolution(data, days) {
+  const { unit, list } = series(data, days);
+  let [metric, average, table] = ["goals", false, false];
   const place = h("div");
   const cell = (d, k) => (average && k !== "games" ? rate(d[k] / d.games) : num(d[k]));
+  // Média de partidas ou de vitórias por partida não diz nada.
+  const metrics = () => (average ? ["goals", "assists", "bumps", "passes", "kicks"] : ["goals", "assists", "bumps", "games", "wins"]);
+  const pick = h("div");
   const paint = () => {
-    const shown = ["games", ...metrics.filter((k) => k !== "games")];
-    place.replaceChildren(table
-      ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": name }, h("table", {},
-        h("thead", {}, h("tr", {}, h("th", {}, unit), shown.map((k) => h("th", { class: "n" }, METRICS[k][0])))),
-        h("tbody", {}, list.filter((d) => d.games).reverse().map((d) => h("tr", {}, h("td", {}, d.long), shown.map((k) => h("td", { class: "n" }, cell(d, k))))))))
-      : plot(list, metric, average));
+    const shown = ["games", ...metrics().filter((k) => k !== "games")];
+    if (!metrics().includes(metric)) metric = "goals";
+    pick.replaceChildren(choice("O que mostrar", metrics().map((k) => [k, METRICS[k][0]]), metric, (v) => {
+      metric = v;
+      draw();
+    }));
+    draw(shown);
   };
-  const pick = choice("O que mostrar", metrics.map((k) => [k, METRICS[k][0]]), metric, (v) => {
-    metric = v;
+  const draw = (shown) => place.replaceChildren(table
+    ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": "Evolução" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, unit), shown.map((k) => h("th", { class: "n" }, METRICS[k][0])))),
+      h("tbody", {}, list.filter((d) => d.games).reverse().map((d) => h("tr", {}, h("td", {}, d.long), shown.map((k) => h("td", { class: "n" }, cell(d, k))))))))
+    : plot(list, metric, average));
+  const mode = choice("Total ou média", [[false, "Total"], [true, "Por partida"]], false, (v) => {
+    average = v;
     paint();
   });
   const swap = swapper((on) => {
@@ -256,7 +265,7 @@ function chartCard(name, list, unit, average, metrics) {
     paint();
   });
   paint();
-  return card({}, h("div", { class: "card-head" }, title(name), swap), pick, place);
+  return card({}, h("div", { class: "card-head" }, title("Evolução"), swap), h("div", { class: "chart-tools" }, pick, mode), place);
 }
 function swapper(change) {
   let table = false;
@@ -268,64 +277,143 @@ function swapper(change) {
   return button;
 }
 
-// ---------- Números ----------
-
-function summary(t) {
-  const facts = [
-    ["Gols por partida", rate(t.goals / t.games)], ["Assistências", num(t.assists)], ["Bumps", num(t.bumps)], ["Recorde de gols", num(t.best)],
-    ["Passes", num(t.passes)], ["Chutes", num(t.kicks)], ["Posse de bola", `${t.ball_share}%`], ["Tempo em campo", time(t.seconds)],
-  ];
-  return card({ class: "total", "aria-label": "Resumo" },
-    h("div", {}, h("p", { class: `goals${num(t.goals)[0] === "1" ? " one" : ""}` }, num(t.goals)), h("p", {}, `${t.goals === 1 ? "gol" : "gols"} em ${many(t.games, "partida", "partidas")}`)),
-    h("dl", { class: "facts" }, facts.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value)))));
-}
+// ---------- Perfil ----------
 
 const RESULTS = { win: ["V", "Vitória"], draw: ["E", "Empate"], loss: ["D", "Derrota"], left: ["S", "Saiu antes"] };
 const resultOf = (g) => (!g.finished ? "left" : g.mine > g.theirs ? "win" : g.mine < g.theirs ? "loss" : "draw");
+const winRate = (t) => {
+  const ended = t.wins + t.draws + t.losses;
+  return ended ? `${Math.round((t.wins / ended) * 100)}%` : "–";
+};
+function badge(g) {
+  const [letter, name] = RESULTS[resultOf(g)];
+  return h("span", { class: `badge ${resultOf(g)}`, title: `${name}, ${g.mine} a ${g.theirs}` }, h("span", { "aria-hidden": "true" }, letter), h("span", { class: "sr" }, `${name}, ${g.mine} a ${g.theirs}`));
+}
 
-function results(t, recent) {
+/**
+ * Topo do perfil: quem é, as últimas partidas, os números principais e as abas.
+ * `tabs` é uma lista de [nome, texto, conteúdo]. O topo é montado uma vez; `fill` troca só os números.
+ */
+function player({ name, user, photo, since, tools }, tabs, change) {
+  const last = h("div", { class: "player-last" });
+  const strip = h("dl", { class: "player-stats" });
+  const month = new Date(since * 1000).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const bar = h("div", { class: "tabs", role: "tablist", "aria-label": "Partes do perfil" });
+  const show = (id) => {
+    for (const [i, [tab, , panel]] of tabs.entries()) {
+      bar.children[i].setAttribute("aria-selected", String(tab === id));
+      bar.children[i].tabIndex = tab === id ? 0 : -1;
+      panel.hidden = tab !== id;
+    }
+    period.hidden = !tabs.find(([tab]) => tab === id)[3];
+  };
+  const go = (id) => {
+    show(id);
+    history.replaceState(null, "", id === tabs[0][0] ? location.pathname : `#${id}`);
+  };
+  for (const [id, text, panel] of tabs) {
+    panel.id = `aba-${id}`;
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-label", text);
+    bar.append(h("button", { type: "button", role: "tab", "aria-controls": panel.id, onclick: () => go(id), onkeydown: (e) => {
+      const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!way) return;
+      const next = (tabs.findIndex(([tab]) => tab === id) + way + tabs.length) % tabs.length;
+      go(tabs[next][0]);
+      bar.children[next].focus();
+    } }, text));
+  }
+  const period = choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, change);
+  const box = h("section", { class: "player", "aria-label": `Perfil de ${name}` },
+    h("div", { class: "player-top" },
+      face(name, photo, true),
+      h("div", { class: "player-who" }, h("h1", {}, name), h("p", {}, user && h("span", {}, `@${user}`), h("span", {}, `No TOCO desde ${month}`))),
+      h("div", { class: "player-side" }, last, tools?.length > 0 && h("div", { class: "player-tools" }, tools))),
+    strip,
+    h("div", { class: "player-bar" }, bar, period));
+  const byAddress = () => {
+    const wanted = location.hash.slice(1);
+    show(tabs.some(([id]) => id === wanted) ? wanted : tabs[0][0]);
+  };
+  byAddress();
+  window.onhashchange = byAddress;
+  const fill = (t, recent) => {
+    const played = t.games > 0;
+    const per = (n) => (played ? rate(n / t.games) : "–");
+    last.replaceChildren(...(recent.length ? [h("span", {}, recent.length === 1 ? "Última partida" : `Últimas ${Math.min(10, recent.length)}`), h("div", {}, recent.slice(-10).map(badge))] : []));
+    strip.replaceChildren(...[["Partidas", num(t.games)], ["Vitórias", winRate(t)], ["Gols", num(t.goals)], ["Gols por partida", per(t.goals)], ["Assistências", num(t.assists)], ["Bumps", num(t.bumps)]]
+      .map(([what, value]) => h("div", {}, h("dt", {}, what), h("dd", {}, value))));
+  };
+  return { box, fill, go, panels: tabs.map(([, , panel]) => panel) };
+}
+
+/** Partidas em tabela, da mais nova para a mais antiga. `where` põe a sala e o horário, que só o dono vê. */
+function gameTable(list, where, foot) {
+  const cells = [["Gols", (g) => num(g.goals)], ["Assist.", (g) => num(g.assists)], ["Bumps", (g) => num(g.bumps)], ["Passes", (g) => num(g.passes), "less"], ["Chutes", (g) => num(g.kicks), "less"], ["Posse", (g) => `${g.ball_share}%`, "less"], ["Tempo", (g) => clock(g.seconds), "less"]];
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title(list.length === 1 ? "Última partida" : "Últimas partidas"), foot),
+    h("table", { class: `games ${where ? "with-room" : ""}` },
+      h("thead", {}, h("tr", {}, h("th", {}, "Placar"), where && h("th", { class: "room" }, "Sala"), cells.map(([name, , less]) => h("th", { class: `n ${less ?? ""}` }, name)))),
+      h("tbody", {}, list.map((g) => h("tr", { class: resultOf(g) }, h("td", {}, h("div", { class: "score" }, badge(g), h("strong", { "aria-hidden": "true" }, `${g.mine} : ${g.theirs}`))), where && h("td", { class: "room" }, where(g)),
+        cells.map(([, value, less]) => h("td", { class: `n ${less ?? ""}` }, value(g))))))));
+}
+
+/** Rosca com a parte de vitórias, empates e derrotas. */
+function outcome(t) {
   const ended = t.wins + t.draws + t.losses;
   const parts = [["is-win", t.wins, "vitória", "vitórias"], ["is-draw", t.draws, "empate", "empates"], ["is-loss", t.losses, "derrota", "derrotas"]];
-  const bar = h("div", { class: "result", "aria-hidden": "true" }, parts.filter((p) => p[1]).map(([tone, n]) => {
-    const e = h("span", { class: tone });
-    e.style.flexGrow = n;
-    return e;
-  }));
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title(ended ? `${Math.round((t.wins / ended) * 100)}% de vitórias` : "Resultados")),
-    ended > 0 && bar,
-    ended > 0 && h("p", { class: "keys" }, parts.map(([tone, n, one, more]) => h("span", {}, h("i", { class: tone }), many(n, one, more)))),
-    t.games > ended && h("p", { class: "muted" }, `${many(t.games - ended, "partida ficou", "partidas ficaram")} de fora da conta: saída antes do fim.`),
-    h("div", { class: "form" }, h("h3", {}, recent.length === 1 ? "Última partida" : `Últimas ${recent.length} partidas`),
-      h("ol", {}, recent.map((g) => {
-        const [letter, name] = RESULTS[resultOf(g)];
-        const text = `${name}, ${g.mine} a ${g.theirs}. ${many(g.goals, "gol", "gols")} e ${many(g.assists, "assistência", "assistências")}`;
-        return h("li", { class: resultOf(g), title: text }, h("span", { "aria-hidden": "true" }, letter), h("span", { class: "sr" }, text));
-      })),
-      h("p", { class: "muted" }, "Da mais antiga para a mais nova.")));
+  const [size, r] = [148, 62];
+  const around = 2 * Math.PI * r;
+  const gap = parts.filter((p) => p[1]).length > 1 ? 3 : 0;
+  let from = 0;
+  const ring = svg(() => h("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, "aria-hidden": "true" }, h("circle", { class: "ring", cx: size / 2, cy: size / 2, r }),
+    parts.filter((p) => p[1]).map(([tone, n]) => {
+      const long = (n / ended) * around;
+      const arc = h("circle", { class: `ring ${tone}`, cx: size / 2, cy: size / 2, r, "stroke-dasharray": `${Math.max(1, long - gap)} ${around}`, "stroke-dashoffset": -from, transform: `rotate(-90 ${size / 2} ${size / 2})` });
+      from += long;
+      return arc;
+    })));
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Resultados")),
+    h("div", { class: "outcome" }, h("div", { class: "donut" }, ring, h("p", {}, h("strong", {}, winRate(t)), h("span", {}, "vitórias"))),
+      h("ul", {}, parts.map(([tone, n, one, more]) => h("li", {}, h("i", { class: tone }), h("strong", {}, num(n)), n === 1 ? one : more)))),
+    t.games > ended && h("p", { class: "muted" }, `${many(t.games - ended, "partida ficou", "partidas ficaram")} de fora: saída antes do fim.`));
 }
 
-/** Os dois gráficos ao longo do tempo. */
-function timeline(data, days) {
-  const { unit, list } = series(data, days);
-  return [
-    chartCard(unit === "Dia" ? "Dia a dia" : "Mês a mês", list, unit, false, ["goals", "assists", "games", "wins", "bumps"]),
-    chartCard("Média por partida", list, unit, true, ["goals", "assists", "passes", "bumps"]),
-  ];
+/** Total e média de cada número. */
+function numbers(t) {
+  const rows = [["Gols", t.goals], ["Assistências", t.assists], ["Bumps", t.bumps], ["Passes", t.passes], ["Chutes", t.kicks], t.own_goals > 0 && ["Gols contra", t.own_goals]].filter(Boolean);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Números")),
+    h("table", { class: "numbers" }, h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr" }, "Número")), h("th", { class: "n" }, "Total"), h("th", { class: "n" }, "Por partida"))),
+      h("tbody", {}, rows.map(([name, n]) => h("tr", {}, h("td", {}, name), h("td", { class: "n" }, num(n)), h("td", { class: "n" }, rate(n / t.games)))))));
 }
+
+function records(t, data) {
+  const top = data.days.reduce((a, b) => (b.goals > (a?.goals ?? 0) ? b : a), null);
+  const rows = [["Mais gols em uma partida", num(t.best)], ["Vitórias seguidas", num(t.streak)], top && ["Mais gols em um dia", num(top.goals), dayDate(top.day, { day: "numeric", month: "short" })],
+    ["Posse de bola", `${t.ball_share}%`], ["Tempo em campo", time(t.seconds)]].filter(Boolean);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("Marcas")),
+    h("dl", { class: "records" }, rows.map(([name, value, more]) => h("div", {}, h("dt", {}, name, more && h("span", {}, more)), h("dd", {}, value)))));
+}
+
+const columns = (wide, side) => h("div", { class: "columns" }, h("div", { class: "column" }, wide.filter(Boolean)), h("aside", { class: "column" }, side.filter(Boolean)));
 
 // ---------- Clipes ----------
 
 const left = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h` : `${Math.max(1, Math.floor(s / 60))} min`);
+
+/** Clipes no topo do perfil: os destacados ou, se não houver nenhum, os quatro mais novos. */
+function spotlight(data, more) {
+  const listed = data.clips.filter((c) => c.listed);
+  const pinned = listed.filter((c) => c.pinned);
+  const some = (pinned.length ? pinned : listed).slice(0, 4);
+  return some.length > 0 && card({ class: "stack" }, h("div", { class: "card-head" }, title(pinned.length ? "Clipes em destaque" : "Clipes"), more), h("ul", { class: `clips top top-${some.length}` }, some.map((c) => clipCard(c, data.now))));
+}
 
 /** `tools` são os botões de quem é dono. Sem eles, o cartão só abre o clipe. */
 function clipCard(c, now, tools) {
   const img = h("img", { src: c.cover, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
   img.addEventListener("error", () => img.remove());
   return h("li", { class: "clip" },
-    h("a", { class: "clip-cover", href: `/c/${c.id}`, "aria-label": `Ver o clipe ${c.title}` }, img, h("span", { class: "clip-time" }, clock(Math.round(c.seconds)))),
+    h("a", { class: "clip-cover", href: `/c/${c.id}`, "aria-label": `Ver o clipe ${c.title}` }, img, tools && c.pinned && h("span", { class: "clip-pin" }, "Destaque"), h("span", { class: "clip-time" }, clock(Math.round(c.seconds)))),
     h("div", { class: "clip-info" }, h("strong", {}, c.title), h("p", { class: "muted" }, `Some em ${left(c.expires_at - now)}`)),
     tools && h("div", { class: "clip-tools" }, tools));
 }
-
-/** Todo gráfico tem 220 de altura, então dois lado a lado ficam alinhados. */
-const pair = (...cards) => h("div", { class: "duo" }, cards.filter(Boolean));

@@ -1,37 +1,45 @@
 "use strict";
 
-// Perfil que qualquer pessoa com o link vê. O servidor só responde quando o dono deixou o perfil público.
+// Perfil que qualquer pessoa vê. O servidor só responde quando o dono deixou o perfil público.
 
 const place = document.getElementById("perfil");
+const ask = (days) => call("GET", `/perfil/${place.dataset.codigo}?dias=${days}&fuso=${zone}`);
 
-function month(t) {
-  return new Date(t * 1000).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+function overview(data, days, more) {
+  const clips = spotlight(data, more);
+  if (!data.totals.games) return [clips, card({}, h("p", {}, days ? `Nenhuma partida nos últimos ${days} dias.` : `${data.name} ainda não tem partida guardada.`))].filter(Boolean);
+  return [clips, columns([gameTable([...data.recent].reverse().slice(0, 10)), evolution(data, days)], [outcome(data.totals), numbers(data.totals), records(data.totals, data)])].filter(Boolean);
 }
 
-let turn = 0;
-async function load(days) {
-  const mine = ++turn;
-  const body = main.querySelector(".profile-body");
-  body?.classList.add("busy");
-  let data;
+async function start() {
+  let first;
   try {
-    data = await call("GET", `/perfil/${place.dataset.codigo}?dias=${days}&fuso=${zone}`);
+    first = await ask(0);
   } catch (e) {
-    if (mine === turn) (body ?? place).replaceChildren(note(e.message, "bad"));
-    body?.classList.remove("busy");
-    return;
+    return place.replaceChildren(note(e.message, "bad"));
   }
-  if (mine !== turn) return;
-  const sections = data.totals.games
-    ? [summary(data.totals), results(data.totals, data.recent), ...timeline(data, days)]
-    : [card({}, h("p", {}, days ? `Nenhuma partida nos últimos ${days} dias.` : `${data.name} ainda não tem partida guardada.`))];
-  if (data.clips.length) sections.push(card({ class: "stack" }, h("div", { class: "card-head" }, title("Clipes")), h("ul", { class: "clips" }, data.clips.map((c) => clipCard(c, data.now)))));
-  const filled = h("div", { class: "account profile-body" }, sections);
-  if (body) return body.replaceWith(filled);
-  main.replaceChildren(
-    h("div", { class: "head" },
-      h("div", { class: "hello" }, face(data.name, data.photo, true), h("div", {}, h("h1", { class: "section-title" }, data.name), h("p", { class: "muted" }, `No TOCO desde ${month(data.since)}`))),
-      choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, load)),
-    filled);
+  const body = h("div", { class: "account" });
+  const tabs = [["geral", "Visão geral", body, true]];
+  if (first.clips.length > 1) tabs.push(["clipes", `Clipes (${first.clips.length})`, card({}, h("ul", { class: "clips" }, first.clips.map((c) => clipCard(c, first.now)))), false]);
+  const more = tabs[1] && h("button", { type: "button", class: "plain", onclick: () => top.go("clipes") }, "Ver todos");
+  const paint = (data, days) => {
+    top.fill(data.totals, data.recent);
+    body.replaceChildren(...overview(data, days, more));
+  };
+  let turn = 0;
+  const share = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => copy(share, location.origin + location.pathname) }, "Copiar link");
+  const top = player({ ...first, tools: [share] }, tabs, async (days) => {
+    const mine = ++turn;
+    body.classList.add("busy");
+    try {
+      const data = await ask(days);
+      if (mine === turn) paint(data, days);
+    } catch (e) {
+      if (mine === turn) body.replaceChildren(note(e.message, "bad"));
+    }
+    if (mine === turn) body.classList.remove("busy");
+  });
+  paint(first, 0);
+  main.replaceChildren(top.box, ...top.panels);
 }
-void load(0);
+void start();

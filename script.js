@@ -91,14 +91,20 @@ function cleanMarkdownNotes(body) {
     .trim();
 }
 
+function changelogNote(text, ...more) {
+  const line = document.createElement('p');
+  line.className = 'loading-state';
+  line.append(text, ...more);
+  changelogListEl.replaceChildren(line);
+}
+
 function renderChangelogs(releases) {
   if (!releases || releases.length === 0) {
-    changelogListEl.innerHTML =
-      '<p class="loading-state">Ainda não tem nada aqui.</p>';
+    changelogNote('Ainda não tem nada aqui.');
     return;
   }
 
-  changelogListEl.innerHTML = '';
+  changelogListEl.replaceChildren();
 
   releases.forEach((rel, index) => {
     const tag = normalizeTag(rel.tag_name || rel.name || '');
@@ -710,10 +716,13 @@ async function loadReleases() {
     metaSizeEl.textContent = '—';
     metaDateEl.textContent = '—';
     confirmDownloadBtnEl.href = FALLBACK_URL;
-    changelogListEl.innerHTML =
-      '<p class="loading-state">Não deu para carregar a lista agora. <a href="' +
-      FALLBACK_URL +
-      '" target="_blank" rel="noopener noreferrer" class="alt-link">Ver no GitHub</a></p>';
+    const link = document.createElement('a');
+    link.className = 'alt-link';
+    link.href = FALLBACK_URL;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Ver no GitHub';
+    changelogNote('Não deu para carregar a lista agora. ', link);
   }
 }
 
