@@ -189,8 +189,8 @@
   }
   let wantsPlay = false;
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="/#"], a[href="/"]');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const a = e.target.closest("a[href]");
+    if (!a || a.origin !== location.origin || a.pathname !== location.pathname || a.getAttribute("href").startsWith("#") || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     wantsPlay = a.id === "watch-trailer-cta";
     // Espera o menu do celular fechar e devolver a rolagem.

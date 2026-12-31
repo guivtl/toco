@@ -2,7 +2,7 @@
 
 As páginas de [apptoco.com](https://apptoco.com): a página inicial, a conta com as estatísticas, os perfis e os clipes. O TOCO é um programa para jogar HaxBall, e não é um produto oficial do HaxBall.
 
-HTML, CSS e JavaScript simples, sem montagem e sem biblioteca. O que está nesta pasta é o que vai ao ar.
+HTML, CSS e JavaScript simples, sem biblioteca. O que está nesta pasta é o que vai ao ar, mais as páginas em inglês, que são montadas na hora de publicar.
 
 **Este repositório é público.** Nunca coloque aqui chave, senha, token, endereço de servidor nem dado de jogador.
 
@@ -17,10 +17,12 @@ HTML, CSS e JavaScript simples, sem montagem e sem biblioteca. O que está nesta
 | `base.js` | O que todas as páginas dividem: menu do topo, login, textos, ícones, gráficos, cartões |
 | `ingles.js` | O inglês dos textos da página inicial, da conta e das páginas de texto |
 | `movimento.js` | Decide, antes de a página aparecer, o idioma e se ela tem animação |
+| `haxball-para-pc.html`, `replay-haxball-em-video.html`, `treinar-spacebounce.html` | Guias, para quem procura no Google |
 | `privacidade.html`, `404.html` | Páginas de texto |
 | `style.css` | Todo o visual |
 | `imgs/icones.svg` | Todos os ícones, um por `symbol` |
 | `_headers` | Regras de segurança que o Cloudflare aplica |
+| `robots.txt` | O que os buscadores podem ler |
 
 O HTML de `/u/...` e `/c/...` é montado pelo servidor, que fica em outro projeto e entrega também os dados em `/api/...`.
 
@@ -42,6 +44,7 @@ As páginas de conta precisam do servidor. O guia do projeto `toco-platform` exp
 | `cor-<tema>.webp` | A tela de Salas em cada uma das dez cores |
 | `corte-evento.webp`, `corte-perfil.webp` | Os dois cartões que flutuam no topo |
 | `site-conta.webp` | A página da conta, com números inventados |
+| `previa.jpg` e `previa-en.jpg` | A imagem que aparece quando alguém manda o link no Discord ou no WhatsApp, em 1200 por 630 |
 
 Os originais ficam em `toco-video-imagens-e-voz/public/tela`, fora deste repositório. Para trocar uma imagem, use o mesmo nome e o mesmo tamanho. Partida e Replays ainda usam fotos antigas.
 
@@ -64,7 +67,7 @@ Quem cuida do projeto roda, na pasta `toco-platform`:
 python scripts\site.py
 ```
 
-Antes de enviar, ele confere se todo texto tem tradução. Só vão ao ar `.html`, `.css`, `.js`, `_headers`, fontes, imagens, vídeos e legendas. Os documentos desta pasta ficam de fora.
+Antes de enviar, ele confere se todo texto tem tradução, monta as páginas de `/en` e escreve o `sitemap.xml`. Só vão ao ar `.html`, `.css`, `.js`, `_headers`, `robots.txt`, fontes, imagens, vídeos e legendas. Os documentos desta pasta ficam de fora.
 
 O endereço antigo, `guivtl.github.io/toco`, só leva para `apptoco.com`. A página dele fica na branch `gh-pages`. Não junte essa branch com a `main`.
 

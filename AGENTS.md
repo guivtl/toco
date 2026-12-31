@@ -1,6 +1,6 @@
 # toco: páginas do site
 
-Páginas de `apptoco.com`, sem montagem e sem biblioteca. Repositório **público**: nada de segredo, endereço de servidor ou dado de jogador, nem em comentário.
+Páginas de `apptoco.com`, sem biblioteca. Repositório **público**: nada de segredo, endereço de servidor ou dado de jogador, nem em comentário.
 
 Responda ao dono em português simples, sem jargão. Ele não é programador.
 
@@ -52,12 +52,22 @@ O menu do topo é montado por `base.js` em todas as páginas, também nas do ser
 
 ## Inglês
 
-- Quem está no Brasil ou usa o navegador em português vê em português. O resto vê em inglês. O botão com o globo troca, e `?lang=en` abre direto em inglês.
+- Quem está no Brasil ou usa o navegador em português vê em português. O resto vê em inglês. O botão com o globo troca.
+- Cada página que o Google mostra tem um endereço em inglês, como `/en` e `/en/haxball-for-pc`. Essas páginas não ficam aqui: o `site.py` monta a partir da portuguesa. Quem dá o endereço é a linha `hreflang="en"` no topo da página.
+- Link para um pedaço da página inicial, no JavaScript, usa `HOME`: `` `${HOME}#trailer` ``.
 - Escreva sempre em português. No HTML, `base.js` traduz sozinho. No JavaScript, todo texto que a pessoa lê passa por `tr`: ``tr`Salas` `` ou ``tr`Últimas ${n}` ``.
 - A tradução entra em `ingles.js`. Se o texto aparece em `base.js`, `perfil.js`, `clipe.js` ou nas páginas do servidor, entra em `COMMON`, dentro de `base.js`.
 - Nome de pessoa, de sala, de clipe e as novidades de cada versão não são traduzidos.
 - Data e número usam `LOCALE`, nunca `"pt-BR"` direto.
 - `python scripts\ingles.py`, na `toco-platform`, mostra o que falta. Sem tradução, o site não é publicado.
+
+## Buscas
+
+- Página nova que deve aparecer no Google precisa de `title` de até 60 letras, `description` de até 155, `canonical`, as três linhas `hreflang` e as `og:`. Copie de um guia. O `sitemap.xml` se atualiza sozinho.
+- `<script type="application/ld+json">` é só informação para o buscador, e não código. Ele precisa dizer o mesmo que a página. Nada de nota ou avaliação inventada.
+- As perguntas da página inicial levam a marcação no próprio HTML (`itemprop`).
+- Conta, perfis e clipes ficam fora das buscas, com `noindex`.
+- Cada guia responde a uma pergunta de verdade. Página repetida só para trocar a palavra prejudica o site.
 
 ## Frases que dependem da versão
 

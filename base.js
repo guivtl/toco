@@ -43,12 +43,17 @@ const english = (() => {
   return root.dataset.idioma === "en";
 })();
 const LOCALE = english ? "en" : "pt-BR";
+// As páginas do site têm um endereço em cada idioma. O da outra língua está no topo de cada uma, em `hreflang`.
+const HOME = /^\/en(\/|$)/.test(location.pathname) ? "/en" : "/";
+const inOther = (lang) => document.querySelector(`link[rel="alternate"][hreflang^="${lang}"]`)?.href;
 function setLanguage(lang) {
   saved.set("idioma", lang);
   const to = new URL(location.href);
+  if (inOther(lang)) to.pathname = new URL(inOther(lang)).pathname;
   to.searchParams.delete("lang");
   // Sem poder guardar a escolha, ela vai no endereço.
   if (saved.get("idioma") !== lang) to.searchParams.set("lang", lang);
+  if (to.pathname !== location.pathname) return location.assign(to);
   history.replaceState(null, "", to);
   location.reload();
 }
@@ -58,6 +63,7 @@ const COMMON = {
   "Pular para o conteúdo": "Skip to content",
   "TOCO, página inicial": "TOCO, home page",
   "TOCO, início da página": "TOCO, top of the page",
+  "Perguntas": "Questions",
   "O TOCO não é um produto oficial do HaxBall.": "TOCO is not an official HaxBall product.",
   "Privacidade": "Privacy",
   "Minha conta": "My account",
@@ -262,15 +268,16 @@ function tr(text, ...values) {
   return values.length ? out.replace(/\{\}/g, () => values[next++]) : out;
 }
 
-if (english) {
+// As páginas de /en chegam prontas.
+if (english && document.documentElement.lang !== "en") {
   const root = document.documentElement;
   root.lang = "en";
   document.title = tr(document.title);
   const about = document.querySelector('meta[name="description"]');
   if (about) about.content = tr(about.content);
-  // Quem procura em inglês no Google cai neste endereço.
+  // O endereço em inglês é outro. Este, visto por alguém de fora, continua sendo a página em português.
   const main = document.querySelector('link[rel="canonical"]');
-  if (main && new URLSearchParams(location.search).get("lang") === "en") main.href += "?lang=en";
+  if (main && inOther("en") && new URLSearchParams(location.search).get("lang") === "en") main.href = inOther("en");
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (n.nodeType === Node.TEXT_NODE) {
@@ -514,15 +521,15 @@ const menu = (() => {
   }
   const screens = item(tr`O programa`, null, "por-dentro recursos");
   pair("programa", screens, h("div", { class: "drop-program" },
-    h("ul", { class: "drop-list two" }, SCREENS.map(([id, pic, name, text]) => h("li", {}, h("a", { href: `/#tela-${id}`, onpointerenter: () => peek(id), onfocus: () => peek(id) }, h("span", { class: "drop-icon" }, icon(pic)), h("span", {}, h("strong", {}, name), h("small", {}, text)))))),
+    h("ul", { class: "drop-list two" }, SCREENS.map(([id, pic, name, text]) => h("li", {}, h("a", { href: `${HOME}#tela-${id}`, onpointerenter: () => peek(id), onfocus: () => peek(id) }, h("span", { class: "drop-icon" }, icon(pic)), h("span", {}, h("strong", {}, name), h("small", {}, text)))))),
     preview), true);
   screens.addEventListener("pointerenter", () => peek(SCREENS[0][0]));
   screens.addEventListener("click", () => peek(preview.dataset.now ?? SCREENS[0][0]));
-  item(tr`Trailer`, "/#trailer", "trailer");
-  item(tr`Cores`, "/#cores", "cores");
-  item(tr`Estatísticas`, "/#estatisticas", "estatisticas");
+  item(tr`Trailer`, `${HOME}#trailer`, "trailer");
+  item(tr`Cores`, `${HOME}#cores`, "cores");
+  item(tr`Estatísticas`, `${HOME}#estatisticas`, "estatisticas");
   pair("discord", item(tr`Comunidades`, null, "comunidades"), h("ul", { class: "drop-list" }, SERVERS.map(([id, name, text, href]) => h("li", {}, h("a", { href, target: "_blank", rel: "noopener noreferrer" }, h("span", { class: `drop-icon server-${id}` }, icon("discord")), h("span", {}, h("strong", {}, name), h("small", {}, text)))))), true);
-  item(tr`Novidades`, "/#novidades");
+  item(tr`Novidades`, `${HOME}#novidades`);
 
   // A marca vermelha desliza até o item com o mouse e volta para a parte da página em que a pessoa está.
   let here = null;
@@ -547,10 +554,10 @@ const menu = (() => {
   const burger = h("button", { type: "button", class: "menu-toggle", "aria-expanded": "false", "aria-controls": "menu-celular", "aria-label": tr`Abrir menu` }, h("span"), h("span"));
   const sheetWho = h("div", { class: "sheet-who" });
   const sheet = h("div", { class: "sheet", id: "menu-celular", hidden: true },
-    h("nav", { class: "sheet-nav", "aria-label": tr`Menu` }, [[tr`Telas do programa`, "/#por-dentro"], [tr`Trailer`, "/#trailer"], [tr`Cores`, "/#cores"], [tr`Estatísticas`, "/#estatisticas"], [tr`Comunidades`, "/#comunidades"], [tr`Novidades`, "/#novidades"]].map(([text, href]) => h("a", { href }, h("span", {}, text), icon("seta")))),
+    h("nav", { class: "sheet-nav", "aria-label": tr`Menu` }, [[tr`Telas do programa`, `${HOME}#por-dentro`], [tr`Trailer`, `${HOME}#trailer`], [tr`Cores`, `${HOME}#cores`], [tr`Estatísticas`, `${HOME}#estatisticas`], [tr`Comunidades`, `${HOME}#comunidades`], [tr`Novidades`, `${HOME}#novidades`]].map(([text, href]) => h("a", { href }, h("span", {}, text), icon("seta")))),
     sheetWho,
     other({ class: "btn-secondary btn-lg" }),
-    h("a", { class: "btn-primary btn-lg", href: "/#baixar" }, label("baixar", tr`Baixar TOCO`)));
+    h("a", { class: "btn-primary btn-lg", href: `${HOME}#baixar` }, label("baixar", tr`Baixar TOCO`)));
   function full(on) {
     if (sheet.hidden === !on) return;
     sheet.hidden = !on;
@@ -639,7 +646,7 @@ const menu = (() => {
 
   bar.insertBefore(nav, corner);
   corner.before(other({ class: "lang-switch" }));
-  corner.after(h("a", { class: "btn-primary btn-sm header-get", href: "/#baixar" }, label("baixar", tr`Baixar`)), burger);
+  corner.after(h("a", { class: "btn-primary btn-sm header-get", href: `${HOME}#baixar` }, label("baixar", tr`Baixar`)), burger);
   header.append(drop, sheet);
   addEventListener("scroll", () => header.classList.toggle("is-floating", scrollY > 12), { passive: true });
   header.classList.toggle("is-floating", scrollY > 12);

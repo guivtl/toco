@@ -173,7 +173,7 @@ function empty(days) {
   const step = (n, name, text) => h("li", {}, h("span", { class: "step-n", "aria-hidden": "true" }, n), h("div", {}, h("strong", {}, name), h("p", { class: "muted" }, text)));
   return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", tr`Ainda não tem partida aqui`)),
     h("ol", { class: "steps" },
-      step("1", tr`Atualize o TOCO`, tr`As partidas são guardadas a partir da próxima versão. Ela ainda não saiu.`),
+      step("1", tr`Atualize o TOCO`, tr`As partidas são guardadas a partir da 2.51.0. Se o seu é mais antigo, feche e abra de novo.`),
       step("2", tr`Entre com o Discord`, tr`O TOCO pede o login ao abrir. Use a mesma conta deste site.`),
       step("3", tr`Jogue`, tr`Conta toda partida com gente nos dois times por pelo menos 1 minuto. Treino, replay e sala vazia ficam de fora.`)));
 }
@@ -188,7 +188,7 @@ function clipsCard(first, me, changed) {
     const { hours, clips } = data.plan;
     box.replaceChildren(h("div", { class: "card-head" }, title("filme", tr`Seus clipes`), data.clips.length > 0 && h("span", { class: "muted" }, tr`${data.clips.length} de ${clips}`)),
       h("p", { class: "muted" }, tr`Cada clipe fica ${hours} horas no ar e depois some sozinho. Quem tem o link consegue ver. Destaque até 4 para eles abrirem o seu perfil.`),
-      data.clips.length ? h("ul", { class: "clips" }, data.clips.map((c) => clipCard(c, data.now, tools(c)))) : h("p", { class: "blank" }, tr`Nenhum clipe no ar. Na próxima versão do TOCO, abra Clipes, escolha um e clique em Enviar ao site.`));
+      data.clips.length ? h("ul", { class: "clips" }, data.clips.map((c) => clipCard(c, data.now, tools(c)))) : h("p", { class: "blank" }, tr`Nenhum clipe no ar. No TOCO, abra Clipes, escolha um e clique em Enviar ao site.`));
   };
   const reload = async () => {
     const data = await call("GET", "/clipes");

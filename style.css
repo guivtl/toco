@@ -2830,6 +2830,147 @@ main.prose > div {
   color: var(--accent);
 }
 
+/* Guias e perguntas */
+main.guide {
+  max-width: 920px;
+}
+
+.guide .section-title {
+  max-width: 760px;
+}
+
+.guide .steps p {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.guide .close-cta {
+  margin-top: 12px;
+}
+
+.tips {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 14px 24px;
+  padding-top: 6px;
+}
+
+.tips dt {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.guide-list,
+.prose .guide-list {
+  display: grid;
+  gap: 4px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.guides .guide-list {
+  grid-template-columns: 1fr 1fr;
+}
+
+.guide-list a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  margin-inline: -10px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.16s ease;
+}
+
+.guides .guide-list a {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.guide-list a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guide-list strong,
+.guide-list small {
+  display: block;
+}
+
+.guide-list strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.guide-list small {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 64px;
+}
+
+.faq-guides {
+  margin: 34px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.question {
+  border-top: 1px solid var(--border-row);
+}
+
+.question:last-child {
+  border-bottom: 1px solid var(--border-row);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 2px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+.question summary::after {
+  content: "+";
+  font-size: 22px;
+  line-height: 1;
+  color: var(--accent-secondary);
+}
+
+.question[open] summary::after {
+  content: "−";
+}
+
+.question h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.question p {
+  max-width: 620px;
+  padding: 0 44px 20px 2px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
 /* ==========================================================================
    Telas menores
    ========================================================================== */
@@ -2864,6 +3005,11 @@ main.prose > div {
   .steps,
   .columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
 
   aside.column {
@@ -2938,6 +3084,19 @@ main.prose > div {
 
   .section-band {
     padding-block: 60px;
+  }
+
+  .tips {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .tips dd {
+    margin-bottom: 14px;
+  }
+
+  .guides .guide-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .close-cta {

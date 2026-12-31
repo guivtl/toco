@@ -1,0 +1,5 @@
+# Tudo pode aparecer nas buscas, menos o que só serve para o próprio site.
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://apptoco.com/sitemap.xml

@@ -3,21 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOCO: programa para jogar HaxBall</title>
-  <meta name="description" content="Entre nas mesmas salas do HaxBall por um programa. Treine SpaceBounce, reveja partidas e salve suas jogadas em vídeo.">
+  <title>TOCO: HaxBall para PC grátis, com replays, clipes e treino</title>
+  <meta name="description" content="Baixe o TOCO e jogue HaxBall no PC sem limite de FPS. As mesmas salas do site, treino de SpaceBounce, replays e seus gols em vídeo. Grátis para Windows.">
+  <meta name="robots" content="max-image-preview:large">
   <meta name="theme-color" content="#0D0C0E">
   <link rel="canonical" href="https://apptoco.com/">
   <link rel="alternate" hreflang="pt-BR" href="https://apptoco.com/">
-  <link rel="alternate" hreflang="en" href="https://apptoco.com/?lang=en">
+  <link rel="alternate" hreflang="en" href="https://apptoco.com/en">
   <link rel="alternate" hreflang="x-default" href="https://apptoco.com/">
 
   <!-- Prévia do link no Discord e nas redes -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TOCO">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://apptoco.com/">
-  <meta property="og:title" content="TOCO: programa para jogar HaxBall">
-  <meta property="og:description" content="As mesmas salas do site, com treino de SpaceBounce, replays e clipes.">
-  <meta property="og:image" content="https://apptoco.com/imgs/og-share.jpg">
+  <meta property="og:title" content="TOCO: HaxBall para PC grátis, com replays, clipes e treino">
+  <meta property="og:description" content="Baixe o TOCO e jogue HaxBall no PC sem limite de FPS. As mesmas salas do site, treino de SpaceBounce, replays e seus gols em vídeo. Grátis para Windows.">
+  <meta property="og:image" content="https://apptoco.com/imgs/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="O TOCO aberto na lista de salas do HaxBall">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" type="image/svg+xml" href="/imgs/toco-favicon.svg">
@@ -31,6 +36,79 @@
   <script src="/ingles.js" defer></script>
   <script src="/base.js" defer></script>
   <script src="/script.js" defer></script>
+
+  <!-- O que os buscadores leem sobre o programa e o vídeo -->
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://apptoco.com/#site",
+   "name": "TOCO",
+   "url": "https://apptoco.com/",
+   "inLanguage": "pt-BR",
+   "publisher": {
+    "@id": "https://apptoco.com/#toco"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://apptoco.com/#toco",
+   "name": "TOCO",
+   "url": "https://apptoco.com/",
+   "logo": "https://apptoco.com/imgs/toco-app-ico.png",
+   "sameAs": [
+    "https://discord.gg/Rv3KaHn9qe",
+    "https://github.com/guivtl/toco-releases"
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://apptoco.com/#programa",
+   "name": "TOCO",
+   "description": "Baixe o TOCO e jogue HaxBall no PC sem limite de FPS. As mesmas salas do site, treino de SpaceBounce, replays e seus gols em vídeo. Grátis para Windows.",
+   "url": "https://apptoco.com/",
+   "inLanguage": [
+    "pt-BR",
+    "en"
+   ],
+   "applicationCategory": "GameApplication",
+   "operatingSystem": "Windows 10, Windows 11",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "BRL"
+   },
+   "downloadUrl": "https://apptoco.com/#baixar",
+   "image": "https://apptoco.com/imgs/previa.jpg",
+   "screenshot": [
+    "https://apptoco.com/imgs/tela-partida.webp",
+    "https://apptoco.com/imgs/tela-salas.webp",
+    "https://apptoco.com/imgs/tela-treinar.webp",
+    "https://apptoco.com/imgs/tela-clipes.webp",
+    "https://apptoco.com/imgs/tela-video.webp"
+   ],
+   "publisher": {
+    "@id": "https://apptoco.com/#toco"
+   }
+  },
+  {
+   "@type": "VideoObject",
+   "name": "Trailer do TOCO",
+   "description": "O TOCO em um minuto e meio: FPS, salas, uniformes, conta, clipes e treino de SpaceBounce.",
+   "thumbnailUrl": "https://apptoco.com/imgs/video-poster.webp",
+   "uploadDate": "2026-12-30T22:45:00-03:00",
+   "duration": "PT1M31S",
+   "contentUrl": "https://apptoco.com/media/toco-trailer.mp4",
+   "publisher": {
+    "@id": "https://apptoco.com/#toco"
+   }
+  }
+ ]
+}
+  </script>
 </head>
 <body id="top">
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
@@ -71,7 +149,7 @@
           </h1>
 
           <p class="hero-lead rise">
-            O TOCO é um programa para o computador. As salas são as mesmas do site do HaxBall, e nele você também treina SpaceBounce, revê suas partidas e salva os gols em vídeo.
+            O TOCO é um programa grátis para jogar HaxBall no PC. As salas são as mesmas do site, e nele você também treina SpaceBounce, revê suas partidas e salva os gols em vídeo.
           </p>
 
           <div class="hero-actions rise">
@@ -114,7 +192,7 @@
             <span class="bracket bracket--tr" aria-hidden="true"></span>
             <span class="bracket bracket--bl" aria-hidden="true"></span>
             <span class="bracket bracket--br" aria-hidden="true"></span>
-              <img src="/imgs/tela-salas.webp" srcset="/imgs/tela-salas-p.webp 960w, /imgs/tela-salas.webp 1920w" sizes="(max-width: 1040px) 94vw, 760px" alt="Lista de salas do TOCO, com busca, favoritas e filtros. As salas da FSB aparecem no topo." width="1920" height="1080" fetchpriority="high">
+              <img fetchpriority="high" src="/imgs/tela-salas.webp" srcset="/imgs/tela-salas-p.webp 960w, /imgs/tela-salas.webp 1920w" sizes="(max-width: 1040px) 94vw, 760px" alt="Lista de salas do TOCO, com busca, favoritas e filtros. As salas da FSB aparecem no topo." width="1920" height="1080" fetchpriority="high">
             </div>
             <div class="float float--evento"><img src="/imgs/corte-evento.webp" alt="Aviso de evento: Noite de x3, hoje às 22:14, com os botões Entrar na sala e Me avisar." width="550" height="396"></div>
             <div class="float float--perfil"><img src="/imgs/corte-perfil.webp" alt="Cartão de perfil com 160 partidas, 75% de vitórias, 276 gols e 888 bumps." width="350" height="260"></div>
@@ -184,7 +262,7 @@
             <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Telas</span></div>
             <h2 class="section-title">Veja como é <span class="text-accent">por dentro</span></h2>
           </div>
-          <p class="section-desc" data-ate="2.51.0">As telas já são da 2.51.0, a próxima versão. Ela sai em breve.</p>
+          <p class="section-desc">Clique em uma aba para ver a tela.</p>
         </div>
 
         <div class="app-nav-wrap">
@@ -365,12 +443,7 @@
             <h3>Sons novos ou clássicos</h3>
             <p>Chute, gol e chat têm sons mais suaves. Se preferir os antigos do HaxBall, é só trocar.</p>
           </article>
-          <article class="feature-card" data-ate="2.51.0">
-            <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#arquivo"/></svg></span><span class="feature-where mono">Sem instalar</span></div>
-            <h3>Um arquivo só</h3>
-            <p>Baixe, abra e jogue. Quando sai versão nova, o TOCO avisa e se atualiza.</p>
-          </article>
-          <article class="feature-card" data-desde="2.51.0" hidden>
+          <article class="feature-card">
             <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#refazer"/></svg></span><span class="feature-where mono">Sozinho</span></div>
             <h3>Sempre na versão nova</h3>
             <p>O TOCO baixa a atualização enquanto você está no menu e troca quando você fecha.</p>
@@ -388,7 +461,6 @@
           <p class="section-desc">Vitórias, gols, assistências, bumps e as salas em que você mais joga. Você escolhe se os outros podem ver e apaga tudo quando quiser.</p>
           <a href="/api/entrar" class="btn-discord btn-xl shine" id="entrar-grande"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar com o Discord</span></a>
           <p class="fine" id="entrar-aviso">Não vemos sua senha nem suas mensagens. Quem cria a conta entra também no servidor do TOCO no Discord, e pode sair de lá quando quiser.</p>
-          <p class="fine" data-ate="2.51.0">As partidas começam a ser guardadas na 2.51.0, a próxima versão.</p>
         </div>
 
         <figure class="stats-stage">
@@ -404,6 +476,56 @@
           </dl>
           <figcaption>Exemplo com números inventados.</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- Perguntas e guias -->
+    <section class="section-band" id="perguntas">
+      <div class="wrap faq-grid">
+        <div class="faq-side">
+          <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Perguntas</span></div>
+          <h2 class="section-title">Antes de <span class="text-accent">baixar</span></h2>
+          <h3 class="faq-guides" id="guias">Guias</h3>
+          <ul class="guide-list" aria-labelledby="guias">
+            <li><a href="/haxball-para-pc"><span class="drop-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#aparelhos"/></svg></span><span><strong>HaxBall para PC</strong><small>Como baixar e o que muda em relação ao site</small></span></a></li>
+            <li><a href="/replay-haxball-em-video"><span class="drop-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#filme"/></svg></span><span><strong>Replay em vídeo</strong><small>Transforme o arquivo .hbr2 em MP4</small></span></a></li>
+            <li><a href="/treinar-spacebounce"><span class="drop-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#alvo"/></svg></span><span><strong>Treino de SpaceBounce</strong><small>Doze movimentos, com a dica de cada um</small></span></a></li>
+          </ul>
+        </div>
+        <div class="questions" itemscope itemtype="https://schema.org/FAQPage">
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">O TOCO é de graça?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Sim. Baixar, jogar, treinar e salvar clipes não custa nada.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">São as mesmas salas do site do HaxBall?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Sim. A lista é a mesma, e você joga com quem está no navegador.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">Em quais computadores ele funciona?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">No Windows 10 e no 11, de 64 bits. As versões para Mac, Linux, Android e iOS ainda não saíram.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">O TOCO é seguro? O Windows mostrou um aviso.</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">O aviso aparece porque o TOCO ainda não tem a assinatura paga que a Microsoft pede. Toda versão passa pelo antivírus do Windows antes de sair. Baixe só em apptoco.com, clique em Mais informações e depois em Executar assim mesmo.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">Preciso criar uma conta?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Você entra com a sua conta do Discord, sem senha nova. Não vemos sua senha nem suas mensagens.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">Como o TOCO se atualiza?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Sozinho. Ele baixa a versão nova enquanto você está no menu, para o download quando a partida começa e troca quando você fecha.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">Dá para abrir os replays que eu já tenho?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Sim. O TOCO abre os arquivos .hbr2 gravados no site do HaxBall e transforma a jogada em vídeo MP4.</p></div>
+          </details>
+          <details class="question" itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+            <summary><h3 itemprop="name">O TOCO é do HaxBall?</h3></summary>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><p itemprop="text">Não. Ele é um programa independente e não é um produto oficial do HaxBall.</p></div>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -518,8 +640,7 @@
 
         <div class="toco-notice-item">
           <h3>Você entra com o Discord</h3>
-          <p data-ate="2.51.0">Na próxima versão, o TOCO pede o login do Discord ao abrir, sem criar senha nova. Suas teclas e suas configurações continuam só no seu computador. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
-          <p data-desde="2.51.0" hidden>O TOCO pede o login do Discord ao abrir, sem criar senha nova. Suas teclas e suas configurações continuam só no seu computador. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
+          <p>O TOCO pede o login do Discord ao abrir, sem criar senha nova. Suas teclas e suas configurações continuam só no seu computador. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
         </div>
 
         <div class="toco-notice-item">
