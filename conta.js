@@ -7,7 +7,7 @@ const ERRORS = {
   expirou: "O login demorou demais ou foi aberto em outra janela. Tente de novo.",
   cancelado: "Você cancelou no Discord. Quando quiser, é só entrar de novo.",
   discord: "O Discord não confirmou o login. Tente de novo.",
-  bloqueada: "Esta conta está bloqueada. Para saber o motivo ou pedir a exclusão dos seus dados, escreva no suporte do nosso Discord.",
+  bloqueada: "Esta conta está bloqueada. Para saber o motivo ou pedir a exclusão dos seus dados, abra um ticket no canal suporte do nosso Discord.",
   espere: "Muitas tentativas seguidas. Espere um minuto.",
   servidor: "Algo deu errado do nosso lado. Tente de novo em instantes.",
 };
