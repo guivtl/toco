@@ -10,7 +10,9 @@
   <link rel="icon" type="image/svg+xml" href="/imgs/toco-favicon.svg">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/chakra-petch.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/movimento.js"></script>
   <link rel="stylesheet" href="/style.css">
+  <script src="/base.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -18,14 +20,14 @@
     <div class="backdrop-grid"></div>
     <div class="backdrop-glow backdrop-glow--tl"></div>
     <div class="backdrop-glow backdrop-glow--br"></div>
-    <img class="backdrop-curves" src="/imgs/curvas.svg" alt="">
+    <img class="backdrop-curves" src="/imgs/curvas.webp" alt="">
   </div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a href="/" class="brand-link" aria-label="TOCO, página inicial">
         <img src="/imgs/toco-brand.svg" alt="TOCO" class="brand-svg" width="132" height="41">
       </a>
-      <a href="/conta" class="btn-secondary btn-sm"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#grafico"/></svg><span>Minhas estatísticas</span></a>
+      <div class="person"><a class="btn-discord btn-sm" href="/conta"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar</span></a></div>
     </div>
   </header>
   <main id="conteudo" class="wrap prose">

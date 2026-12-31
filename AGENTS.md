@@ -39,6 +39,21 @@ title("trofeu", "Resultados")      // título de cartão
 - O dono repara em desalinhamento. Confira em 1440, 1000 e 375 pixels de largura, em todas as abas.
 - No celular, nada passa da largura da tela.
 
+## Menu e login
+
+O menu do topo é montado por `base.js` em todas as páginas, também nas do servidor. O HTML só traz o logo e o canto vazio. Item novo de "O programa" entra em `SCREENS`, e de "Comunidades" em `SERVERS`. O azul do Discord é só do login, para ele não se confundir com o botão vermelho de baixar.
+
+## Movimento
+
+- `<html>` tem a classe `moves` ou `calm`. Vale a escolha da pessoa no site, no rodapé, e sem escolha vale o que o sistema dela pede. No JavaScript, use `calm`. Não leia `prefers-reduced-motion` de novo.
+- Sem animação, a página tem que mostrar tudo.
+- Anime só `transform` e `opacity`. Sombra borrada dentro da cena 3D, filtro em SVG e fundo que se move com a rolagem já derrubaram o FPS da página. Meça antes de entregar.
+- O que passa da borda é cortado em `#conteudo`.
+
+## Frases que dependem da versão
+
+`data-ate="2.51.0"` aparece até essa versão sair, e `data-desde="2.51.0"` depois. `script.js` olha a lista de versões do GitHub e troca sozinho. O botão de baixar também passa sozinho para o instalador quando ele existir.
+
 ## Textos
 
 Curtos, diretos, em português simples. Sem frase de propaganda, sem termo técnico, sem inglês desnecessário.

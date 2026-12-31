@@ -1,7 +1,5 @@
 "use strict";
 
-const corner = document.getElementById("pessoa");
-
 const ERRORS = {
   desligado: "O login ainda não está ligado. Volte mais tarde.",
   expirou: "O login demorou demais ou foi aberto em outra janela. Tente de novo.",
@@ -51,8 +49,7 @@ function ask(question, text, action, work) {
 const kicker = (text) => h("div", { class: "kicker" }, h("span", { class: "kicker-bar", "aria-hidden": "true" }), h("span", {}, text));
 
 function gate(message) {
-  localStorage.removeItem("entrou");
-  corner.replaceChildren();
+  menu.who(false);
   main.replaceChildren(h("section", { class: "gate" },
     kicker("Minha conta"),
     message && note(message, "bad"),
@@ -265,7 +262,7 @@ function editor(me, top) {
       // Nome igual ao do Discord vai vazio: se ele mudar lá, muda aqui também.
       const wanted = { ...draft, name: draft.name === me.account.discord_name ? "" : draft.name };
       Object.assign(me.account, await call("PATCH", "/eu", wanted));
-      person(me);
+      menu.who(me);
       const fresh = editor(me, top);
       form.replaceWith(fresh);
       fresh.querySelector(".editor-foot").append(h("span", { class: "saved", role: "status" }, label("certo", "Perfil salvo")));
@@ -325,29 +322,11 @@ function settings(me) {
       }) }, label("lixeira", "Excluir conta")))));
 }
 
-function person({ account, photo }) {
-  localStorage.setItem("entrou", "1"); // Só muda o texto do botão na página inicial.
-  const panel = account.admin && h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(panel, async () => {
-    try {
-      location.assign((await call("POST", "/painel")).url);
-    } catch (e) {
-      // Login antigo: o painel pede um novo, e o Discord resolve em um clique.
-      if (e.status !== 409) throw e;
-      location.assign("/api/entrar");
-    }
-  }) }, label("escudo", "Abrir painel"));
-  const out = h("button", { type: "button", class: "btn-secondary btn-sm", onclick: () => act(out, async () => {
-    await call("POST", "/sair");
-    gate();
-  }) }, label("sair", "Sair"));
-  corner.replaceChildren(face(account.name, photo), h("span", { class: "name" }, account.name), ...[panel, out].filter(Boolean));
-}
-
 // ---------- Página ----------
 
 let turn = 0;
 function page(me, clips, welcome) {
-  person(me);
+  menu.who(me);
   const [body, games, mine, picked] = [h("div", { class: "account" }), h("div", { class: "account" }), h("div", { class: "account" }), h("div")];
   const place = (g) => [h("strong", {}, roomName(g)), h("span", {}, when(g.started_at))];
   const all = h("button", { type: "button", class: "plain", onclick: () => top.go("partidas") }, "Ver todas");
@@ -412,4 +391,5 @@ async function start() {
     gate(e.status === 401 ? known : e.message);
   }
 }
+addEventListener("toco-saiu", () => gate());
 void start();

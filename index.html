@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOCO: programa para jogar HaxBall no Windows</title>
+  <title>TOCO: programa para jogar HaxBall</title>
   <meta name="description" content="Entre nas mesmas salas do HaxBall por um programa. Treine SpaceBounce, reveja partidas e salve suas jogadas em vídeo.">
   <meta name="theme-color" content="#0D0C0E">
   <link rel="canonical" href="https://apptoco.com/">
@@ -23,7 +23,10 @@
 
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/chakra-petch.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/movimento.js"></script>
   <link rel="stylesheet" href="/style.css">
+  <script src="/base.js" defer></script>
+  <script src="/script.js" defer></script>
 </head>
 <body id="top">
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
@@ -33,101 +36,50 @@
     <div class="backdrop-grid"></div>
     <div class="backdrop-glow backdrop-glow--tl"></div>
     <div class="backdrop-glow backdrop-glow--br"></div>
-    <img class="backdrop-curves" src="/imgs/curvas.svg" alt="">
+    <img class="backdrop-curves" src="/imgs/curvas.webp" alt="">
   </div>
 
-  <!-- Cabeçalho -->
+  <!-- Cabeçalho. O menu completo é montado por base.js, igual em todas as páginas. -->
   <header class="site-header">
     <div class="wrap header-inner">
-      <a href="#top" class="brand-link" aria-label="TOCO, início da página">
+      <a href="/" class="brand-link" aria-label="TOCO, início da página">
         <img src="/imgs/toco-brand.svg" alt="TOCO" class="brand-svg" width="132" height="41">
       </a>
-
-      <nav class="header-pill-nav" aria-label="Navegação principal">
-        <a href="#trailer" class="pill-link">Trailer</a>
-        <a href="#por-dentro" class="pill-link">Telas</a>
-        <a href="#recursos" class="pill-link">Recursos</a>
-        <a href="#estatisticas" class="pill-link">Estatísticas</a>
-        <a href="#comunidades" class="pill-link">Discord</a>
-      </nav>
-
-      <div class="header-actions">
-        <button type="button" class="btn-secondary btn-sm btn-news" data-open-changelog><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#novidades"/></svg><span>Novidades</span></button>
-        <a href="/conta" class="btn-secondary btn-sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.8 4.4-5.5 8-5.5s6.5 1.7 8 5.5"/></svg>
-          <span data-entrar>Entrar</span>
-        </a>
-        <button type="button" class="btn-primary btn-sm" data-open-download>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/>
-            <path d="m7 10 5 5 5-5"/>
-            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-          </svg>
-          <span>Baixar</span>
-        </button>
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menu">
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-
-    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-
-    <div class="mobile-menu" id="mobile-menu" hidden>
-      <div class="wrap mobile-menu-inner">
-        <a href="#trailer" class="mobile-nav-link">Trailer</a>
-        <a href="#por-dentro" class="mobile-nav-link">Telas</a>
-        <a href="#recursos" class="mobile-nav-link">Recursos</a>
-        <a href="#estatisticas" class="mobile-nav-link">Estatísticas</a>
-        <a href="#comunidades" class="mobile-nav-link">Discord</a>
-        <button type="button" class="mobile-nav-link" data-open-changelog>Novidades</button>
-        <div class="mobile-menu-actions">
-          <button type="button" class="btn-primary" data-open-download><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span>Baixar TOCO</span></button>
-          <a href="/conta" class="btn-secondary"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#pessoa"/></svg><span data-entrar>Entrar</span></a>
-        </div>
-      </div>
+      <div class="person"><a class="btn-discord btn-sm" href="/conta"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar</span></a></div>
+      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </div>
   </header>
 
   <main id="conteudo">
-    <!-- Hero -->
-    <section class="hero-section">
+    <!-- Topo -->
+    <section class="hero-section" id="inicio">
       <div class="wrap hero-grid">
-        <div class="hero-copy" data-enter>
-          <div class="status-pill">
+        <div class="hero-copy">
+          <div class="status-pill rise">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="pill-text">TOCO para Windows</span>
+            <span data-info="versao">TOCO</span>
           </div>
 
           <h1 class="hero-title">
-            Jogue <br>HaxBall <br>no <span class="text-accent">TOCO</span>
+            <span class="line"><span>Jogue</span></span>
+            <span class="line"><span>HaxBall</span></span>
+            <span class="line"><span>no <span class="text-accent">TOCO</span></span></span>
           </h1>
 
-          <p class="hero-lead">
-            O TOCO é um programa para Windows. As salas são as mesmas do site do HaxBall, e nele você também treina SpaceBounce, revê suas partidas e salva os gols em vídeo.
+          <p class="hero-lead rise">
+            O TOCO é um programa para o computador. As salas são as mesmas do site do HaxBall, e nele você também treina SpaceBounce, revê suas partidas e salva os gols em vídeo.
           </p>
 
-          <div class="hero-actions">
-            <button type="button" class="btn-primary btn-lg" id="hero-download-btn" data-open-download>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v12"/>
-                <path d="m7 10 5 5 5-5"/>
-                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-              </svg>
-              <span id="download-label">Baixar TOCO</span>
-            </button>
-
-            <a href="#trailer" class="btn-secondary btn-lg" id="watch-trailer-cta">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M7 4.75a1 1 0 0 1 1.52-.85l11.2 7.25a1 1 0 0 1 0 1.7L8.52 20.1A1 1 0 0 1 7 19.25V4.75z"/>
-              </svg>
+          <div class="hero-actions rise">
+            <a href="/#baixar" class="btn-primary btn-lg pull"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span data-info="baixar">Baixar TOCO</span></a>
+            <a href="/#trailer" class="btn-secondary btn-lg" id="watch-trailer-cta">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.75a1 1 0 0 1 1.52-.85l11.2 7.25a1 1 0 0 1 0 1.7L8.52 20.1A1 1 0 0 1 7 19.25V4.75z"/></svg>
               <span>Ver o trailer</span>
               <span class="btn-meta">2:05</span>
             </a>
           </div>
 
-          <div class="release-strip" aria-label="Detalhes do download">
+          <div class="release-strip rise">
             <div class="release-cell">
               <span class="release-k">Sistema</span>
               <span class="release-v">Windows 10/11 · 64-bit</span>
@@ -135,123 +87,83 @@
             <div class="release-sep" aria-hidden="true"></div>
             <div class="release-cell">
               <span class="release-k">Tamanho</span>
-              <span class="release-v mono" id="meta-size">...</span>
+              <span class="release-v mono" data-info="tamanho">...</span>
             </div>
             <div class="release-sep" aria-hidden="true"></div>
             <div class="release-cell">
               <span class="release-k">Atualizado</span>
-              <span class="release-v" id="meta-date">...</span>
+              <span class="release-v" data-info="data">...</span>
             </div>
           </div>
 
-          <div class="soon-strip">
+          <div class="soon-strip rise">
             <span class="soon-label">Em breve:</span>
-            <span class="soon-tag">Linux &amp; Mac</span>
-            <span class="soon-tag">Android &amp; iOS</span>
+            <span class="soon-tag">Linux e Mac</span>
+            <span class="soon-tag">Android e iOS</span>
           </div>
         </div>
 
-        <div class="hero-stage" data-enter>
-          <div class="broadcast-frame">
+        <div class="hero-stage" id="palco">
+          <div class="scene">
+            <div class="broadcast-frame">
             <span class="bracket bracket--tl" aria-hidden="true"></span>
             <span class="bracket bracket--tr" aria-hidden="true"></span>
             <span class="bracket bracket--bl" aria-hidden="true"></span>
             <span class="bracket bracket--br" aria-hidden="true"></span>
-            <img
-              src="/imgs/screen-lobby.webp"
-              alt="Lista de salas do TOCO, com busca e filtros. As salas da FSB e da Hostmers aparecem no topo."
-              width="1600"
-              height="900"
-              fetchpriority="high"
-            >
-          </div>
-          <div class="hero-metrics" aria-label="Atalhos do TOCO">
-            <div class="metric-chip">
-              <span class="metric-num mono">Ctrl + R</span>
-              <span class="metric-txt">Salva a última jogada em vídeo</span>
+              <img src="/imgs/tela-salas.webp" srcset="/imgs/tela-salas-p.webp 960w, /imgs/tela-salas.webp 1920w" sizes="(max-width: 1040px) 94vw, 760px" alt="Lista de salas do TOCO, com busca, favoritas e filtros. As salas da FSB aparecem no topo." width="1920" height="1080" fetchpriority="high">
             </div>
-            <div class="metric-chip">
-              <span class="metric-num mono">Roda do mouse</span>
-              <span class="metric-txt">Aproxima e afasta o campo</span>
-            </div>
-            <div class="metric-chip">
-              <span class="metric-num mono">F3</span>
-              <span class="metric-txt">Mostra seu FPS e seu ping</span>
-            </div>
+            <div class="float float--evento"><img src="/imgs/corte-evento.webp" alt="Aviso de evento: Noite de x3, hoje às 22:14, com os botões Entrar na sala e Me avisar." width="550" height="396"></div>
+            <div class="float float--perfil"><img src="/imgs/corte-perfil.webp" alt="Cartão de perfil com 160 partidas, 75% de vitórias, 276 gols e 888 bumps." width="350" height="260"></div>
           </div>
         </div>
       </div>
+
+      <ul class="wrap shortcuts rise" aria-label="Atalhos do TOCO">
+        <li><span class="keys"><kbd>Ctrl</kbd><kbd>R</kbd></span><span>Salva a última jogada</span></li>
+        <li><span class="keys"><kbd>Roda do mouse</kbd></span><span>Aproxima e afasta o campo</span></li>
+        <li><span class="keys"><kbd>F3</kbd></span><span>Mostra seu FPS e seu ping</span></li>
+        <li class="motion-hint" id="sem-animacao" hidden><span>Animações desligadas no seu PC.</span><button type="button" class="plain">Ligar aqui</button></li>
+      </ul>
     </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-row"><span>Salas</span><span>SpaceBounce</span><span>Replays</span><span>Clipes</span><span>Camisas</span><span>Medalhas</span><span>Dez cores</span><span>Campeonatos</span></div></div>
 
     <!-- Trailer -->
     <section class="section-band" id="trailer">
       <div class="wrap">
         <div class="section-head section-head--split">
           <div>
-            <div class="kicker">
-              <span class="kicker-bar" aria-hidden="true"></span>
-              <span>Trailer</span>
-            </div>
+            <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Trailer</span></div>
             <h2 class="section-title">O TOCO em <span class="text-accent">dois minutos</span></h2>
           </div>
-          <p class="section-desc">
-            Clique em um capítulo para ir direto a ele.
-          </p>
+          <p class="section-desc">Clique em um capítulo para ir direto a ele.</p>
         </div>
 
         <div class="cinema-shell">
-          <div class="cinema-frame" id="trailer-stage">
+          <div class="cinema-frame">
             <span class="bracket bracket--tl" aria-hidden="true"></span>
             <span class="bracket bracket--tr" aria-hidden="true"></span>
             <span class="bracket bracket--bl" aria-hidden="true"></span>
             <span class="bracket bracket--br" aria-hidden="true"></span>
-
-            <video
-              id="toco-video"
-              class="cinema-video"
-              poster="/imgs/video-poster.webp"
-              preload="metadata"
-              playsinline
-            >
+            <video id="toco-video" class="cinema-video" poster="/imgs/video-poster.webp" preload="metadata" playsinline>
               <source src="/media/trailer/trailer.m3u8" type="application/vnd.apple.mpegurl">
               <source src="/media/toco-trailer.mp4" type="video/mp4">
             </video>
-
             <button type="button" class="cinema-play-overlay" id="video-play-overlay" aria-label="Ver o trailer do TOCO">
               <span class="play-ring">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.82-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/>
-                </svg>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.82-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/></svg>
               </span>
               <span class="play-label">Ver o trailer</span>
             </button>
           </div>
 
-          <div class="chapter-rail" aria-label="Capítulos do trailer">
-            <button type="button" class="chapter-btn is-active" data-seek="0">
-              <span class="chapter-time mono">0:00</span>
-              <span class="chapter-name">O rebote</span>
-            </button>
-            <button type="button" class="chapter-btn" data-seek="12">
-              <span class="chapter-time mono">0:12</span>
-              <span class="chapter-name">Salas e filtros</span>
-            </button>
-            <button type="button" class="chapter-btn" data-seek="31">
-              <span class="chapter-time mono">0:31</span>
-              <span class="chapter-name">FPS e ping</span>
-            </button>
-            <button type="button" class="chapter-btn" data-seek="44">
-              <span class="chapter-time mono">0:44</span>
-              <span class="chapter-name">Uniformes da FSB</span>
-            </button>
-            <button type="button" class="chapter-btn" data-seek="58">
-              <span class="chapter-time mono">0:58</span>
-              <span class="chapter-name">Treino e replay</span>
-            </button>
-            <button type="button" class="chapter-btn" data-seek="114">
-              <span class="chapter-time mono">1:54</span>
-              <span class="chapter-name">Clipes</span>
-            </button>
+          <div class="chapter-rail" role="group" aria-label="Capítulos do trailer">
+            <button type="button" class="chapter-btn is-active" data-seek="0"><span class="chapter-time mono">0:00</span><span class="chapter-name">O rebote</span></button>
+            <button type="button" class="chapter-btn" data-seek="12"><span class="chapter-time mono">0:12</span><span class="chapter-name">Salas e filtros</span></button>
+            <button type="button" class="chapter-btn" data-seek="31"><span class="chapter-time mono">0:31</span><span class="chapter-name">FPS e ping</span></button>
+            <button type="button" class="chapter-btn" data-seek="44"><span class="chapter-time mono">0:44</span><span class="chapter-name">Uniformes da FSB</span></button>
+            <button type="button" class="chapter-btn" data-seek="58"><span class="chapter-time mono">0:58</span><span class="chapter-name">Treino e replay</span></button>
+            <button type="button" class="chapter-btn" data-seek="114"><span class="chapter-time mono">1:54</span><span class="chapter-name">Clipes</span></button>
           </div>
         </div>
       </div>
@@ -260,158 +172,176 @@
     <!-- Telas -->
     <section class="section-band section-band--alt" id="por-dentro">
       <div class="wrap">
-        <div class="section-head">
-          <div class="kicker">
-            <span class="kicker-bar" aria-hidden="true"></span>
-            <span>Telas</span>
+        <div class="section-head section-head--split">
+          <div>
+            <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Telas</span></div>
+            <h2 class="section-title">Veja como é <span class="text-accent">por dentro</span></h2>
           </div>
-          <h2 class="section-title">Veja como é por dentro</h2>
+          <p class="section-desc" data-ate="2.51.0">As telas já são da 2.51.0, a próxima versão. Ela sai em breve.</p>
         </div>
 
         <div class="app-nav-wrap">
           <div class="app-pill-tabs" role="tablist" aria-label="Telas do TOCO">
-            <button type="button" class="app-tab is-active" role="tab" id="tab-partida" aria-selected="true" aria-controls="panel-partida" data-tab="partida">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 3v18M3 12h18"/>
-              </svg>
-              <span>Partida</span>
-            </button>
-            <button type="button" class="app-tab" role="tab" id="tab-treinar" aria-selected="false" aria-controls="panel-treinar" data-tab="treinar" tabindex="-1">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
-              </svg>
-              <span>Treinar</span>
-            </button>
-            <button type="button" class="app-tab" role="tab" id="tab-replays" aria-selected="false" aria-controls="panel-replays" data-tab="replays" tabindex="-1">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <polygon points="10 8 16 12 10 16 10 8"/>
-              </svg>
-              <span>Replays</span>
-            </button>
-            <button type="button" class="app-tab" role="tab" id="tab-clipes" aria-selected="false" aria-controls="panel-clipes" data-tab="clipes" tabindex="-1">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2"/>
-                <path d="M7 5v14M17 5v14M3 12h18"/>
-              </svg>
-              <span>Clipes</span>
-            </button>
-            <button type="button" class="app-tab" role="tab" id="tab-config" aria-selected="false" aria-controls="panel-config" data-tab="config" tabindex="-1">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-              </svg>
-              <span>Configurações</span>
-            </button>
-            <button type="button" class="app-tab" role="tab" id="tab-perfil" aria-selected="false" aria-controls="panel-perfil" data-tab="perfil" tabindex="-1">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="4"/>
-                <path d="M4 20c1.5-3.8 4.4-5.5 8-5.5s6.5 1.7 8 5.5"/>
-              </svg>
-              <span>Perfil</span>
-            </button>
+            <span class="tab-glow" aria-hidden="true"></span>
+            <button type="button" class="app-tab is-active" role="tab" id="tab-partida" aria-selected="true" aria-controls="panel-partida" data-tab="partida"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#campo"/></svg><span>Partida</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-salas" aria-selected="false" aria-controls="panel-salas" data-tab="salas" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#sala"/></svg><span>Salas</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-avisos" aria-selected="false" aria-controls="panel-avisos" data-tab="avisos" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#sino"/></svg><span>Avisos</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-treinar" aria-selected="false" aria-controls="panel-treinar" data-tab="treinar" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#alvo"/></svg><span>Treinar</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-replays" aria-selected="false" aria-controls="panel-replays" data-tab="replays" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#replay"/></svg><span>Replays</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-clipes" aria-selected="false" aria-controls="panel-clipes" data-tab="clipes" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#filme"/></svg><span>Clipes</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-video" aria-selected="false" aria-controls="panel-video" data-tab="video" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#tesoura"/></svg><span>Criar vídeo</span></button>
+            <button type="button" class="app-tab" role="tab" id="tab-controles" aria-selected="false" aria-controls="panel-controles" data-tab="controles" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#teclado"/></svg><span>Controles</span></button>
           </div>
         </div>
 
         <div class="showcase-panels">
-          <!-- Partida -->
           <div class="showcase-panel is-active" role="tabpanel" id="panel-partida" aria-labelledby="tab-partida">
             <div class="panel-summary">
               <h3>Placar e camisas dos times</h3>
               <p>Nas salas da FSB, cada jogador aparece com a camisa do clube. Você escolhe onde ficam o placar, o chat e o ping.</p>
             </div>
             <div class="screen-card">
-              <img src="/imgs/screen-match.webp" alt="Partida entre Fortaleza e Flamengo, com os jogadores usando a camisa do clube e o placar no topo." width="1600" height="900" loading="lazy">
+              <img src="/imgs/tela-partida.webp" srcset="/imgs/tela-partida-p.webp 960w, /imgs/tela-partida.webp 1600w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Partida entre Fortaleza e Flamengo, com os jogadores usando a camisa do clube e o placar no topo." width="1920" height="1080" loading="lazy">
             </div>
           </div>
-
-          <!-- Treinar -->
-          <div class="showcase-panel" role="tabpanel" id="panel-treinar" aria-labelledby="tab-treinar" hidden>
+          <div class="showcase-panel" role="tabpanel" id="panel-salas" aria-labelledby="tab-salas" hidden>
             <div class="panel-summary">
-              <h3>Oito lições de SpaceBounce</h3>
-              <p>Deslize, domínio, puxadinha na parede, X forte, tabela, super-bump, chute no canto e extrapolação. Cada uma tem um tutorial.</p>
+              <h3>As mesmas salas do site</h3>
+              <p>Busque pelo nome, filtre e marque suas favoritas. As salas oficiais dos parceiros ficam no topo.</p>
             </div>
             <div class="screen-card">
-              <img src="/imgs/screen-training.webp" alt="Página Treinar com as oito lições de SpaceBounce, cada uma com seu tutorial." width="1600" height="900" loading="lazy">
+              <img src="/imgs/tela-salas.webp" srcset="/imgs/tela-salas-p.webp 960w, /imgs/tela-salas.webp 1920w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Lista de salas do TOCO, com busca, favoritas e filtros. As salas da FSB aparecem no topo, com a marca Oficial." width="1920" height="1080" loading="lazy">
             </div>
           </div>
-
-          <!-- Replays -->
+          <div class="showcase-panel" role="tabpanel" id="panel-avisos" aria-labelledby="tab-avisos" hidden>
+            <div class="panel-summary">
+              <h3>O sino conta o que vai ter</h3>
+              <p>Eventos, manutenção e jogos do campeonato. Clique em Me avisar e o TOCO lembra você 10 minutos antes.</p>
+            </div>
+            <div class="screen-card">
+              <img src="/imgs/tela-avisos.webp" srcset="/imgs/tela-avisos-p.webp 960w, /imgs/tela-avisos.webp 1920w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Lista de avisos aberta, com uma noite de x3 e um jogo do campeonato da FSB." width="1920" height="1080" loading="lazy">
+            </div>
+          </div>
+          <div class="showcase-panel" role="tabpanel" id="panel-treinar" aria-labelledby="tab-treinar" hidden>
+            <div class="panel-summary">
+              <h3>Doze lições de SpaceBounce</h3>
+              <p>Cada lição tem tutorial e medalha. No Bounce Livre você joga sozinho, sem tempo, e escolhe o adversário e onde a bola começa.</p>
+            </div>
+            <div class="screen-card">
+              <img src="/imgs/tela-treinar.webp" srcset="/imgs/tela-treinar-p.webp 960w, /imgs/tela-treinar.webp 1920w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Página Treinar, com o Bounce Livre no topo e as primeiras lições embaixo." width="1920" height="1080" loading="lazy">
+            </div>
+          </div>
           <div class="showcase-panel" role="tabpanel" id="panel-replays" aria-labelledby="tab-replays" hidden>
             <div class="panel-summary">
               <h3>Reveja e refaça a jogada</h3>
               <p>Abra um replay do HaxBall e veja quadro a quadro. Errou um lance? Clique em Treinar este lance e jogue de novo daquele ponto.</p>
             </div>
             <div class="screen-card">
-              <img src="/imgs/screen-replay.webp" alt="Replay aberto com a linha do tempo, as velocidades e o botão Treinar este lance." width="1600" height="900" loading="lazy">
+              <img src="/imgs/tela-replays.webp" srcset="/imgs/tela-replays-p.webp 960w, /imgs/tela-replays.webp 1600w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Replay aberto com a linha do tempo, as velocidades e o botão Treinar este lance." width="1920" height="1080" loading="lazy">
             </div>
           </div>
-
-          <!-- Clipes -->
           <div class="showcase-panel" role="tabpanel" id="panel-clipes" aria-labelledby="tab-clipes" hidden>
             <div class="panel-summary">
-              <h3>Seus gols em vídeo</h3>
-              <p>Fez um golaço? Aperte Ctrl + R e os últimos segundos viram um vídeo. Na próxima versão, o TOCO também cria um link para você mandar para os amigos.</p>
+              <h3>Seus gols guardados</h3>
+              <p>Fez um golaço? Aperte Ctrl + R e os últimos segundos ficam salvos. Enviar ao site cria um link para mandar aos amigos.</p>
             </div>
             <div class="screen-card">
-              <img src="/imgs/screen-clips.webp" alt="Página Clipes com as jogadas salvas à esquerda e um vídeo tocando." width="1600" height="900" loading="lazy">
+              <img src="/imgs/tela-clipes.webp" srcset="/imgs/tela-clipes-p.webp 960w, /imgs/tela-clipes.webp 1920w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Página Clipes, com as jogadas salvas à esquerda e uma delas tocando." width="1920" height="1080" loading="lazy">
             </div>
           </div>
-
-          <!-- Configurações -->
-          <div class="showcase-panel" role="tabpanel" id="panel-config" aria-labelledby="tab-config" hidden>
+          <div class="showcase-panel" role="tabpanel" id="panel-video" aria-labelledby="tab-video" hidden>
             <div class="panel-summary">
-              <h3>Tudo em um lugar, com busca</h3>
-              <p>Extrapolação, zoom, teclas, sons e vídeo. O TOCO olha seu computador e sugere um limite de FPS.</p>
+              <h3>Corte sem sair do TOCO</h3>
+              <p>Escolha o trecho, a câmera e a velocidade. O vídeo sai deitado para o computador, em pé para o celular ou quadrado.</p>
             </div>
             <div class="screen-card">
-              <img src="/imgs/screen-settings.webp" alt="Configurações com extrapolação, zoom, desempenho e uma prévia do campo." width="1600" height="900" loading="lazy">
+              <img src="/imgs/tela-video.webp" srcset="/imgs/tela-video-p.webp 960w, /imgs/tela-video.webp 1920w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Tela de criar vídeo, com o trecho, o formato, a câmera e a velocidade." width="1920" height="1080" loading="lazy">
             </div>
           </div>
-
-          <!-- Perfil -->
-          <div class="showcase-panel" role="tabpanel" id="panel-perfil" aria-labelledby="tab-perfil" hidden>
+          <div class="showcase-panel" role="tabpanel" id="panel-controles" aria-labelledby="tab-controles" hidden>
             <div class="panel-summary">
-              <h3>Escolha o nick e jogue</h3>
-              <p>Na primeira vez, o TOCO pergunta seu apelido, avatar e teclas. Dá para usar em português ou em inglês.</p>
+              <h3>As teclas que você quiser</h3>
+              <p>Cada movimento aceita mais de uma tecla. Já vêm três combinações prontas para SpaceBounce, uma delas com o mouse.</p>
             </div>
             <div class="screen-card">
-              <img src="/imgs/screen-profile.webp" alt="Primeira tela do TOCO, com apelido, avatar, teclas e idioma." width="1600" height="900" loading="lazy">
+              <img src="/imgs/tela-controles.webp" srcset="/imgs/tela-controles-p.webp 960w, /imgs/tela-controles.webp 1920w" sizes="(max-width: 1180px) 94vw, 1124px" alt="Configurações de controles, com as teclas de cada movimento e do chute." width="1920" height="1080" loading="lazy">
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Cores -->
+    <section class="section-band" id="cores" data-tema="toco">
+      <div class="wrap colors-grid">
+        <div class="colors-copy">
+          <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Cores</span></div>
+          <h2 class="section-title">Escolha a cor do <span class="text-accent">seu TOCO</span></h2>
+          <p class="section-desc">São dez, e a troca vale para o programa todo. Clique em uma para ver.</p>
+          <div class="swatches" role="group" aria-label="Cores do TOCO">
+              <button type="button" class="swatch" data-cor="toco" aria-pressed="true"><span class="swatch-dot" aria-hidden="true"></span><span>Carmesim</span></button>
+              <button type="button" class="swatch" data-cor="royal" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Azul Royal</span></button>
+              <button type="button" class="swatch" data-cor="ice" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Gelo</span></button>
+              <button type="button" class="swatch" data-cor="emerald" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Esmeralda</span></button>
+              <button type="button" class="swatch" data-cor="lime" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Lima</span></button>
+              <button type="button" class="swatch" data-cor="gold" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Ouro</span></button>
+              <button type="button" class="swatch" data-cor="sunset" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Pôr do Sol</span></button>
+              <button type="button" class="swatch" data-cor="pink" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Rosa Neon</span></button>
+              <button type="button" class="swatch" data-cor="violet" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Ultravioleta</span></button>
+              <button type="button" class="swatch" data-cor="graphite" aria-pressed="false"><span class="swatch-dot" aria-hidden="true"></span><span>Grafite</span></button>
+          </div>
+        </div>
+        <figure class="colors-stage">
+          <div class="colors-frame">
+            <div class="colors-view" role="img" aria-label="Lista de salas do TOCO na cor escolhida"><img src="/imgs/cor-toco.webp" alt="" width="1400" height="788" loading="lazy"></div>
+          </div>
+          <figcaption>Cor na imagem: <strong id="cor-nome">Carmesim</strong></figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- Recursos -->
-    <section class="section-band" id="recursos">
+    <section class="section-band section-band--alt" id="recursos">
       <div class="wrap">
         <div class="section-head section-head--split">
           <div>
-            <div class="kicker">
-              <span class="kicker-bar" aria-hidden="true"></span>
-              <span>Recursos</span>
-            </div>
+            <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Recursos</span></div>
             <h2 class="section-title">O que mais dá para <span class="text-accent">fazer</span></h2>
           </div>
-          <p class="section-desc">
-            O canto de cada quadro mostra a tecla ou o lugar onde fica.
-          </p>
+          <p class="section-desc">Os dois primeiros quadros funcionam aqui mesmo, na página.</p>
         </div>
 
         <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#lupa"/></svg></span><span class="feature-where mono">Roda do mouse</span></div>
-            <h3>Zoom no meio da partida</h3>
+          <article class="feature-card feature-card--wide">
+            <div class="feature-demo zoom-demo">
+              <svg class="pitch" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g id="zoom-camera">
+                  <rect class="pitch-line" x="40" y="24" width="320" height="152"/>
+                  <path class="pitch-line" d="M200 24v152M40 52a48 48 0 0 1 0 96M360 52a48 48 0 0 0 0 96"/>
+                  <circle class="pitch-line" cx="200" cy="100" r="26"/>
+                  <path class="goal goal--red" d="M40 78h-9v44h9"/><path class="goal goal--blue" d="M360 78h9v44h-9"/>
+                  <circle class="disc disc--red" cx="124" cy="66" r="6.5"/><circle class="disc disc--red" cx="248" cy="92" r="6.5"/><circle class="disc disc--red" cx="150" cy="138" r="6.5"/>
+                  <circle class="disc disc--blue" cx="282" cy="70" r="6.5"/><circle class="disc disc--blue" cx="306" cy="124" r="6.5"/><circle class="disc disc--blue" cx="336" cy="100" r="6.5"/>
+                  <circle class="disc disc--ball" cx="259.5" cy="81" r="3.4"/>
+                </g>
+              </svg>
+              <div class="zoom-bar">
+                <label for="zoom">Zoom</label>
+                <input type="range" id="zoom" min="0" max="100" value="51">
+                <output class="mono" id="zoom-valor" for="zoom">1,0x</output>
+              </div>
+            </div>
+            <div class="feature-top"><h3>Zoom no meio da partida</h3><span class="feature-where mono">Roda do mouse</span></div>
             <p>Aproxime para ver o lance ou afaste para ver o campo todo. Vai de 0,15x a 6x.</p>
           </article>
-          <article class="feature-card">
-            <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#medidor"/></svg></span><span class="feature-where mono">F3</span></div>
-            <h3>FPS e ping na tela</h3>
-            <p>Travou? O gráfico mostra se foi o computador ou a internet, e se algum pacote se perdeu.</p>
+          <article class="feature-card feature-card--wide">
+            <div class="feature-demo fps-demo" aria-hidden="true">
+              <p><strong class="mono" id="fps-valor">–</strong><span>FPS desta página,<br>no seu navegador, agora</span></p>
+              <canvas id="fps-grafico"></canvas>
+              <span class="mono" id="fps-tempo">medindo</span>
+            </div>
+            <div class="feature-top"><h3>FPS e ping na tela</h3><span class="feature-where mono">F3</span></div>
+            <p>Travou? O gráfico do TOCO mostra se foi o computador ou a internet, e se algum pacote se perdeu.</p>
           </article>
           <article class="feature-card">
             <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#avanco"/></svg></span><span class="feature-where mono">Configurações</span></div>
@@ -428,82 +358,54 @@
             <h3>Sons novos ou clássicos</h3>
             <p>Chute, gol e chat têm sons mais suaves. Se preferir os antigos do HaxBall, é só trocar.</p>
           </article>
-          <article class="feature-card">
+          <article class="feature-card" data-ate="2.51.0">
             <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#arquivo"/></svg></span><span class="feature-where mono">Sem instalar</span></div>
             <h3>Um arquivo só</h3>
-            <p>Não tem instalador: baixe, abra e jogue. Quando sai versão nova, o TOCO avisa e se atualiza.</p>
+            <p>Baixe, abra e jogue. Quando sai versão nova, o TOCO avisa e se atualiza.</p>
+          </article>
+          <article class="feature-card" data-desde="2.51.0" hidden>
+            <div class="feature-top"><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#refazer"/></svg></span><span class="feature-where mono">Sozinho</span></div>
+            <h3>Sempre na versão nova</h3>
+            <p>O TOCO baixa a atualização enquanto você está no menu e troca quando você fecha.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Estatísticas de quem entra com o Discord -->
-    <section class="section-band section-band--alt" id="estatisticas">
+    <!-- Conta e estatísticas -->
+    <section class="section-band" id="estatisticas">
       <div class="wrap stats-grid">
         <div class="stats-copy">
-          <div class="kicker">
-            <span class="kicker-bar" aria-hidden="true"></span>
-            <span>Suas estatísticas</span>
-          </div>
+          <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Sua conta</span></div>
           <h2 class="section-title">Seus gols ficam <span class="text-accent">guardados</span></h2>
-          <p class="section-desc">
-            Entre com o Discord e veja vitórias, gols, assistências, bumps e as últimas salas em que você jogou. Você escolhe se os outros também podem ver, e apaga tudo quando quiser. As partidas começam a ser guardadas na próxima versão do TOCO.
-          </p>
-          <a href="/conta" class="btn-discord btn-lg">
-            <svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg>
-            <span data-entrar="Ver minhas estatísticas">Entrar com o Discord</span>
-          </a>
+          <p class="section-desc">Vitórias, gols, assistências, bumps e as salas em que você mais joga. Você escolhe se os outros podem ver e apaga tudo quando quiser.</p>
+          <a href="/api/entrar" class="btn-discord btn-xl shine pull" id="entrar-grande"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar com o Discord</span></a>
+          <p class="fine" id="entrar-aviso">Não vemos sua senha nem suas mensagens. Quem cria a conta entra também no servidor do TOCO no Discord, e pode sair de lá quando quiser.</p>
+          <p class="fine" data-ate="2.51.0">As partidas começam a ser guardadas na 2.51.0, a próxima versão.</p>
         </div>
 
         <figure class="stats-stage">
-          <div class="broadcast-frame stats-sample">
-            <span class="bracket bracket--tl" aria-hidden="true"></span>
-            <span class="bracket bracket--tr" aria-hidden="true"></span>
-            <span class="bracket bracket--bl" aria-hidden="true"></span>
-            <span class="bracket bracket--br" aria-hidden="true"></span>
-            <div class="sample-top">
-              <p><strong class="goals">38</strong> gols em 46 partidas</p>
-              <dl>
-                <div><dt>Assistências</dt><dd>21</dd></div>
-                <div><dt>Bumps</dt><dd>112</dd></div>
-                <div><dt>Vitórias</dt><dd>59%</dd></div>
-              </dl>
-            </div>
-            <ul class="matches">
-              <li>
-                <span class="board"><span>4</span><span>2</span></span>
-                <span class="where"><strong>FSB 24H</strong><span>hoje, 20:12</span></span>
-                <span class="did">2 gols, 1 assistência</span>
-                <span class="how win">Vitória</span>
-              </li>
-              <li>
-                <span class="board"><span>3</span><span>1</span></span>
-                <span class="where"><strong>Voltra Futevôlei 4x4</strong><span>hoje, 19:40</span></span>
-                <span class="did">1 assistência</span>
-                <span class="how loss">Derrota</span>
-              </li>
-              <li>
-                <span class="board"><span>1</span><span>5</span></span>
-                <span class="where"><strong>Hostmers SpaceBounce</strong><span>ontem, 22:05</span></span>
-                <span class="did">3 gols</span>
-                <span class="how win">Vitória</span>
-              </li>
-            </ul>
+          <div class="browser">
+            <div class="browser-top" aria-hidden="true"><i></i><i></i><i></i><span>apptoco.com/conta</span></div>
+            <div class="browser-view"><img src="/imgs/site-conta.webp" alt="Página da conta: clipes, últimas partidas, resultados, evolução dos gols e horários em que a pessoa mais joga." width="1500" height="2438" loading="lazy"></div>
           </div>
+          <dl class="counts">
+            <div><dt>Partidas</dt><dd>160</dd></div>
+            <div><dt>Vitórias</dt><dd>75%</dd></div>
+            <div><dt>Gols</dt><dd>276</dd></div>
+            <div><dt>Bumps</dt><dd>888</dd></div>
+          </dl>
           <figcaption>Exemplo com números inventados.</figcaption>
         </figure>
       </div>
     </section>
 
     <!-- Servidores no Discord e download -->
-    <section class="section-band" id="comunidades">
+    <section class="section-band section-band--alt" id="comunidades">
       <div class="wrap">
         <div class="section-head">
-          <div class="kicker">
-            <span class="kicker-bar" aria-hidden="true"></span>
-            <span>Discord</span>
-          </div>
-          <h2 class="section-title">Servidores para achar jogo</h2>
+          <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Comunidades</span></div>
+          <h2 class="section-title">Servidores para <span class="text-accent">achar jogo</span></h2>
         </div>
 
         <div class="community-grid">
@@ -512,9 +414,7 @@
             <div class="community-body">
               <div class="community-head">
                 <h3>FSB</h3>
-                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7M7 7h10v10"/>
-                </svg>
+                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </div>
               <p>SpaceBounce com os clubes brasileiros. Tem sala 24 horas e campeonato.</p>
               <span class="community-cta"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar no servidor</span></span>
@@ -525,9 +425,7 @@
             <div class="community-body">
               <div class="community-head">
                 <h3>Voltra</h3>
-                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7M7 7h10v10"/>
-                </svg>
+                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </div>
               <p>Vôlei e futevôlei, com partidas de 4 contra 4.</p>
               <span class="community-cta"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar no servidor</span></span>
@@ -538,9 +436,7 @@
             <div class="community-body">
               <div class="community-head">
                 <h3>Hostmers</h3>
-                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7M7 7h10v10"/>
-                </svg>
+                <svg class="ext-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </div>
               <p>SpaceBounce, 4 contra 4, Roulette e Despacito Bounce.</p>
               <span class="community-cta"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar no servidor</span></span>
@@ -548,27 +444,14 @@
           </a>
         </div>
 
-        <!-- Download -->
         <div class="close-cta">
           <img src="/imgs/toco-mark.svg" alt="" class="close-watermark" aria-hidden="true">
           <div class="close-content">
             <h2 class="close-title">Baixe o <span class="text-accent">TOCO</span></h2>
-            <p class="close-lead">
-              É de graça e funciona no Windows 10 e 11 de 64 bits.
-            </p>
+            <p class="close-lead">É de graça e funciona no Windows 10 e 11 de 64 bits.</p>
             <div class="close-actions">
-              <button type="button" class="btn-primary btn-lg" data-open-download>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 3v12"/>
-                  <path d="m7 10 5 5 5-5"/>
-                  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-                </svg>
-                <span id="close-download-label">Baixar TOCO</span>
-              </button>
-              <button type="button" class="btn-secondary btn-lg" data-open-changelog>
-                <svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#novidades"/></svg>
-                <span>Ver novidades</span>
-              </button>
+              <a href="/#baixar" class="btn-primary btn-lg pull"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span data-info="baixar">Baixar TOCO</span></a>
+              <a href="/#novidades" class="btn-secondary btn-lg"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#novidades"/></svg><span>Ver novidades</span></a>
             </div>
           </div>
         </div>
@@ -584,7 +467,7 @@
       </div>
       <div class="footer-links">
         <a href="https://github.com/guivtl/toco-releases/releases" target="_blank" rel="noopener noreferrer">Todas as versões</a>
-        <button type="button" class="footer-link-btn" data-open-changelog>Novidades</button>
+        <a href="/#novidades">Novidades</a>
         <a href="/privacidade">Privacidade</a>
       </div>
     </div>
@@ -598,13 +481,15 @@
           <img src="/imgs/toco-mark.svg" alt="" width="22" height="22" aria-hidden="true">
           <h2 class="toco-dialog-title" id="download-modal-title">Baixar TOCO</h2>
         </div>
-        <button type="button" class="dialog-close" id="close-download-modal-btn" aria-label="Fechar">✕</button>
+        <button type="button" class="dialog-close" data-close aria-label="Fechar">✕</button>
       </div>
 
-      <div class="dialog-release-meta" id="dialog-release-meta">
-        <span class="mono" id="dialog-version-tag">Última versão</span>
+      <div class="dialog-release-meta">
+        <span class="mono" data-info="versao">Última versão</span>
         <span class="meta-dot" aria-hidden="true">·</span>
-        <span id="dialog-version-size">Windows 64-bit</span>
+        <span data-info="tamanho">Windows 64-bit</span>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span data-info="data">...</span>
       </div>
 
       <div class="toco-notice-list">
@@ -615,7 +500,8 @@
 
         <div class="toco-notice-item">
           <h3>Você entra com o Discord</h3>
-          <p>Na próxima versão, o TOCO pede o login do Discord ao abrir, sem criar senha nova. Suas teclas e suas configurações continuam só no seu computador. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
+          <p data-ate="2.51.0">Na próxima versão, o TOCO pede o login do Discord ao abrir, sem criar senha nova. Suas teclas e suas configurações continuam só no seu computador. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
+          <p data-desde="2.51.0" hidden>O TOCO pede o login do Discord ao abrir, sem criar senha nova. Suas teclas e suas configurações continuam só no seu computador. <a href="/privacidade" class="alt-link">Veja o que fica guardado</a></p>
         </div>
 
         <div class="toco-notice-item">
@@ -629,16 +515,14 @@
         </div>
       </div>
 
-      <div class="alt-downloads" id="alt-downloads" hidden>
-        <a href="#" id="zip-download-link" class="alt-link mono">Baixar em .zip</a>
-        <a href="#" id="sha-download-link" class="alt-link mono" target="_blank" rel="noopener noreferrer">Conferir o arquivo (SHA-256)</a>
+      <div class="alt-downloads">
+        <a href="#" id="zip-download-link" class="alt-link mono" hidden>Baixar em .zip</a>
+        <a href="#" id="sha-download-link" class="alt-link mono" target="_blank" rel="noopener noreferrer" hidden>Conferir o arquivo (SHA-256)</a>
       </div>
 
       <div class="toco-dialog-actions">
-        <button type="button" class="btn-secondary btn-sm" id="cancel-download-btn">Fechar</button>
-        <a href="https://github.com/guivtl/toco-releases/releases/latest" class="btn-primary btn-sm" id="confirm-download-btn">
-          <span id="confirm-download-label">Baixar agora</span>
-        </a>
+        <button type="button" class="btn-secondary btn-sm" data-close>Fechar</button>
+        <a href="https://github.com/guivtl/toco-releases/releases/latest" class="btn-primary btn-sm" id="confirm-download-btn" data-focus><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span>Baixar agora</span></a>
       </div>
     </div>
   </div>
@@ -651,14 +535,12 @@
           <img src="/imgs/toco-mark.svg" alt="" width="22" height="22" aria-hidden="true">
           <h2 class="toco-dialog-title" id="modal-title">Novidades</h2>
         </div>
-        <button type="button" class="dialog-close" id="close-modal-btn" aria-label="Fechar novidades">✕</button>
+        <button type="button" class="dialog-close" data-close data-focus aria-label="Fechar novidades">✕</button>
       </div>
       <div class="changelog-scroll" id="changelog-list">
         <p class="loading-state">Carregando versões...</p>
       </div>
     </div>
   </div>
-
-  <script src="/script.js"></script>
 </body>
 </html>

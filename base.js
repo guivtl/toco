@@ -6,6 +6,27 @@
 const main = document.getElementById("conteudo");
 const zone = -new Date().getTimezoneOffset();
 
+// O que o site lembra neste navegador. Quem bloqueia os cookies fica sem isso, e o resto da página tem que abrir igual.
+const saved = {
+  get(name) { try { return localStorage.getItem(name); } catch { return null; } },
+  set(name, value) { try { localStorage.setItem(name, value); } catch { /* bloqueado */ } },
+  drop(name) { try { localStorage.removeItem(name); } catch { /* bloqueado */ } },
+};
+
+// `movimento.js` já decidiu se a página se mexe. As páginas montadas pelo servidor não o carregam, e valem o mesmo aqui.
+const calm = (() => {
+  const root = document.documentElement.classList;
+  if (!root.contains("moves") && !root.contains("calm")) {
+    const chosen = saved.get("animacoes");
+    root.add((chosen ? chosen === "sim" : !matchMedia("(prefers-reduced-motion: reduce)").matches) ? "moves" : "calm");
+  }
+  return root.contains("calm");
+})();
+function setMotion(on) {
+  saved.set("animacoes", on ? "sim" : "nao");
+  location.reload();
+}
+
 // ---------- Apoio ----------
 
 function h(tag, props, ...kids) {
@@ -107,6 +128,275 @@ function face(name, photo, big) {
   }
   return box;
 }
+
+// ---------- Menu ----------
+// O mesmo cabeçalho em todas as páginas. O HTML traz só a marca e um link para a conta, que bastam se o JavaScript falhar.
+
+const SCREENS = [
+  ["partida", "campo", "Partida", "Camisas, placar e chat"],
+  ["salas", "sala", "Salas", "Busca, filtros e favoritas"],
+  ["avisos", "sino", "Avisos", "Eventos e jogos marcados"],
+  ["treinar", "alvo", "Treinar", "Lições de SpaceBounce"],
+  ["replays", "replay", "Replays", "Reveja quadro a quadro"],
+  ["clipes", "filme", "Clipes", "Seus gols guardados"],
+  ["video", "tesoura", "Criar vídeo", "Corte e câmera lenta"],
+  ["controles", "teclado", "Controles", "As teclas que você quiser"],
+];
+const SERVERS = [
+  ["fsb", "FSB", "SpaceBounce com os clubes brasileiros", "https://discord.gg/CnJsDEpt9Y"],
+  ["voltra", "Voltra", "Vôlei e futevôlei, 4 contra 4", "https://discord.gg/KhjmVpRjze"],
+  ["hostmers", "Hostmers", "SpaceBounce, Roulette e Despacito", "https://discord.gg/JHQYHh3XQd"],
+];
+
+const menu = (() => {
+  const header = document.querySelector(".site-header");
+  const bar = header.querySelector(".header-inner");
+  const corner = header.querySelector(".person") ?? bar.appendChild(h("div", { class: "person" }));
+  const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // ----- Painéis que abrem embaixo da barra -----
+  const drop = h("div", { class: "drop", hidden: true });
+  const triggers = {};
+  const panels = {};
+  let open = null;
+  let pinned = 0;
+  let timer = 0;
+
+  function show(id, byKey) {
+    clearTimeout(timer);
+    if (open === id) return;
+    const first = open === null;
+    const order = Object.keys(panels);
+    const way = first ? 0 : order.indexOf(id) > order.indexOf(open) ? 40 : -40;
+    if (open) triggers[open].setAttribute("aria-expanded", "false");
+    open = id;
+    drop.hidden = false;
+    for (const [key, panel] of Object.entries(panels)) panel.classList.toggle("is-on", key === id);
+    triggers[id].setAttribute("aria-expanded", "true");
+    // Na primeira vez a caixa nasce no lugar. Depois ela desliza e muda de tamanho até o próximo item.
+    drop.classList.toggle("jump", first);
+    const [inner, at] = [bar.getBoundingClientRect(), triggers[id].getBoundingClientRect()];
+    const [w, tall] = [panels[id].offsetWidth, panels[id].offsetHeight];
+    // As bordas do painel param na mesma linha do texto da página.
+    const side = header.classList.contains("is-floating") ? 0 : parseFloat(getComputedStyle(bar).paddingLeft);
+    const x = Math.max(inner.left + side, Math.min(inner.right - side - w - 2, at.left + at.width / 2 - w / 2));
+    drop.style.width = `${w + 2}px`;
+    drop.style.height = `${tall + 2}px`;
+    drop.style.setProperty("--x", `${Math.round(x)}px`);
+    drop.style.setProperty("--tip", `${Math.round(at.left + at.width / 2 - x)}px`);
+    void drop.offsetWidth;
+    drop.classList.remove("jump");
+    drop.classList.add("is-open");
+    if (way && !calm) panels[id].animate([{ transform: `translateX(${way}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    if (byKey) panels[id].querySelector("a, button")?.focus();
+  }
+  function hide(focus) {
+    clearTimeout(timer);
+    if (!open) return;
+    const was = triggers[open];
+    was.setAttribute("aria-expanded", "false");
+    open = null;
+    drop.classList.remove("is-open");
+    timer = setTimeout(() => (drop.hidden = true), 200);
+    if (focus) was.focus();
+  }
+  const later = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => hide(), 220);
+  };
+
+  /** Liga um botão a um painel. `hover` abre também ao passar o mouse. */
+  function pair(id, trigger, panel, hover) {
+    panel.classList.add("drop-panel");
+    panel.id = `menu-${id}`;
+    panels[id]?.remove();
+    triggers[id] = trigger;
+    panels[id] = panel;
+    drop.append(panel);
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", panel.id);
+    trigger.addEventListener("click", (e) => {
+      // Quem abriu passando o mouse e clicou logo em seguida não quer fechar.
+      if (open === id && Date.now() - pinned > 500) hide();
+      else show(id, e.detail === 0);
+    });
+    if (!hover || !canHover) return;
+    trigger.addEventListener("pointerenter", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        pinned = Date.now();
+        show(id);
+      }, open ? 0 : 70);
+    });
+    trigger.addEventListener("pointerleave", () => (open ? later() : clearTimeout(timer)));
+  }
+  drop.addEventListener("pointerenter", () => clearTimeout(timer));
+  drop.addEventListener("pointerleave", () => canHover && open !== "conta" && later());
+  drop.addEventListener("click", (e) => e.target.closest("a") && hide());
+  header.addEventListener("focusout", (e) => open && e.relatedTarget && !header.contains(e.relatedTarget) && hide());
+  document.addEventListener("pointerdown", (e) => open && !header.contains(e.target) && hide());
+
+  // ----- Itens -----
+  const arrow = () => svg(() => h("svg", { class: "icon chevron", "aria-hidden": "true" }, h("use", { href: "/imgs/icones.svg#abrir" })));
+  const glow = h("span", { class: "nav-glow", "aria-hidden": "true" });
+  const nav = h("nav", { class: "nav", "aria-label": "Navegação principal" }, glow);
+  const item = (text, href, spy) => nav.appendChild(href ? h("a", { class: "nav-item", href, "data-spy": spy }, text) : h("button", { type: "button", class: "nav-item", "data-spy": spy }, h("span", {}, text), arrow()));
+
+  const preview = h("div", { class: "drop-view", "aria-hidden": "true" });
+  /** Mostra a tela do item em que o mouse ou o teclado está. As imagens só são pedidas quando o painel abre. */
+  function peek(id) {
+    if (preview.dataset.now === id) return;
+    preview.dataset.now = id;
+    const img = h("img", { src: `/imgs/tela-${id}-p.webp`, alt: "", width: 960, height: 540 });
+    img.addEventListener("load", () => {
+      if (preview.dataset.now !== id) return;
+      preview.append(img);
+      while (preview.children.length > 2) preview.firstChild.remove();
+    });
+  }
+  const screens = item("O programa", null, "por-dentro recursos");
+  pair("programa", screens, h("div", { class: "drop-program" },
+    h("ul", { class: "drop-list two" }, SCREENS.map(([id, pic, name, text]) => h("li", {}, h("a", { href: `/#tela-${id}`, onpointerenter: () => peek(id), onfocus: () => peek(id) }, h("span", { class: "drop-icon" }, icon(pic)), h("span", {}, h("strong", {}, name), h("small", {}, text)))))),
+    preview), true);
+  screens.addEventListener("pointerenter", () => peek(SCREENS[0][0]));
+  screens.addEventListener("click", () => peek(preview.dataset.now ?? SCREENS[0][0]));
+  item("Trailer", "/#trailer", "trailer");
+  item("Cores", "/#cores", "cores");
+  item("Estatísticas", "/#estatisticas", "estatisticas");
+  pair("discord", item("Comunidades", null, "comunidades"), h("ul", { class: "drop-list" }, SERVERS.map(([id, name, text, href]) => h("li", {}, h("a", { href, target: "_blank", rel: "noopener noreferrer" }, h("span", { class: `drop-icon server-${id}` }, icon("discord")), h("span", {}, h("strong", {}, name), h("small", {}, text)))))), true);
+  item("Novidades", "/#novidades");
+
+  // A marca vermelha desliza até o item com o mouse e volta para a parte da página em que a pessoa está.
+  let here = null;
+  function slide(to) {
+    glow.classList.toggle("is-on", Boolean(to));
+    if (!to) return;
+    glow.style.width = `${to.offsetWidth}px`;
+    glow.style.transform = `translateX(${to.offsetLeft}px)`;
+  }
+  function mark(section) {
+    here = section ? [...nav.children].find((n) => n.dataset.spy?.split(" ").includes(section)) : null;
+    for (const n of nav.children) n.classList.toggle("is-active", n === here);
+    if (!nav.matches(":hover")) slide(here);
+  }
+  nav.addEventListener("pointerover", (e) => canHover && slide(e.target.closest(".nav-item") ?? here));
+  nav.addEventListener("pointerleave", () => slide(here));
+
+  // ----- Celular: o menu ocupa a tela toda -----
+  const burger = h("button", { type: "button", class: "menu-toggle", "aria-expanded": "false", "aria-controls": "menu-celular", "aria-label": "Abrir menu" }, h("span"), h("span"));
+  const sheetWho = h("div", { class: "sheet-who" });
+  const sheet = h("div", { class: "sheet", id: "menu-celular", hidden: true },
+    h("nav", { class: "sheet-nav", "aria-label": "Menu" }, [["Telas do programa", "/#por-dentro"], ["Trailer", "/#trailer"], ["Cores", "/#cores"], ["Estatísticas", "/#estatisticas"], ["Comunidades", "/#comunidades"], ["Novidades", "/#novidades"]].map(([text, href]) => h("a", { href }, h("span", {}, text), icon("seta")))),
+    sheetWho,
+    h("a", { class: "btn-primary btn-lg", href: "/#baixar" }, label("baixar", "Baixar TOCO")));
+  function full(on) {
+    if (sheet.hidden === !on) return;
+    sheet.hidden = !on;
+    burger.setAttribute("aria-expanded", String(on));
+    burger.setAttribute("aria-label", on ? "Fechar menu" : "Abrir menu");
+    document.documentElement.classList.toggle("is-locked", on);
+  }
+  burger.addEventListener("click", () => {
+    hide();
+    full(sheet.hidden);
+  });
+  sheet.addEventListener("click", (e) => e.target.closest("a") && full(false));
+  matchMedia("(min-width: 1041px)").addEventListener("change", (e) => e.matches && full(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!sheet.hidden) {
+      full(false);
+      burger.focus();
+    }
+    hide(true);
+  });
+
+  // ----- Quem está conectado -----
+  const loginCard = () => h("div", { class: "login-card" },
+    h("h2", {}, "Entre com o Discord"),
+    h("ul", { class: "ticks" }, ["Seus gols, vitórias e partidas guardados", "Um link para mandar cada clipe aos amigos", "Sem senha nova: não vemos a sua nem as suas mensagens"].map((t) => h("li", {}, icon("certo"), t))),
+    h("a", { class: "btn-discord btn-lg shine", href: "/api/entrar" }, label("discord", "Entrar com o Discord")),
+    h("p", { class: "muted" }, "Quem cria a conta entra também no servidor do TOCO no Discord. Dá para sair de lá quando quiser. ", h("a", { href: "/privacidade" }, "O que fica guardado")));
+
+  function accountCard({ account, photo }) {
+    const link = (href, pic, text) => h("a", { href }, icon(pic), h("span", {}, text));
+    const run = (button, work) => async () => {
+      button.disabled = true;
+      try {
+        await work();
+      } catch (e) {
+        card.querySelector(".note")?.remove();
+        card.append(note(e.message, "bad"));
+      }
+      button.disabled = false;
+    };
+    const card = h("div", { class: "account-card" },
+      h("div", { class: "account-head" }, face(account.name, photo), h("div", {}, h("strong", {}, account.name), h("small", {}, "Conectado pelo Discord"))),
+      link("/conta", "grafico", "Minhas estatísticas"), link("/conta#partidas", "lista", "Partidas"), link("/conta#clipes", "filme", "Clipes"), link("/conta#conta", "ajustes", "Minha conta"));
+    if (account.admin) {
+      const panel = h("button", { type: "button" }, icon("escudo"), h("span", {}, "Abrir painel"));
+      panel.addEventListener("click", run(panel, async () => {
+        try {
+          location.assign((await call("POST", "/painel")).url);
+        } catch (e) {
+          // Login antigo: o painel pede um novo, e o Discord resolve em um clique.
+          if (e.status !== 409) throw e;
+          location.assign("/api/entrar");
+        }
+      }));
+      card.append(panel);
+    }
+    const out = h("button", { type: "button", class: "leave" }, icon("sair"), h("span", {}, "Sair"));
+    out.addEventListener("click", run(out, async () => {
+      await call("POST", "/sair");
+      who(null);
+      dispatchEvent(new Event("toco-saiu"));
+    }));
+    card.append(out);
+    return card;
+  }
+
+  /** `null`: ninguém entrou. `false`: a página já mostra o login. Com dados, aparecem a foto e o menu da conta. */
+  function who(me) {
+    if (open === "conta") hide();
+    if (me) saved.set("entrou", "1");
+    else saved.drop("entrou");
+    header.classList.toggle("is-in", Boolean(me));
+    const button = me
+      ? h("button", { type: "button", class: "account-button" }, face(me.account.name, me.photo), h("span", { class: "name" }, me.account.name), arrow())
+      : h("button", { type: "button", class: "btn-discord btn-sm shine login-button" }, label("discord", "Entrar"));
+    corner.replaceChildren(...(me === false ? [] : [button]));
+    sheetWho.replaceChildren(...(me === false ? [] : [me ? accountCard(me) : loginCard()]));
+    if (me === false) return;
+    pair("conta", button, me ? accountCard(me) : loginCard(), false);
+    dispatchEvent(new CustomEvent("toco-conta", { detail: me }));
+  }
+
+  document.querySelector(".footer-links")?.append(h("button", { type: "button", class: "footer-link-btn", onclick: () => setMotion(calm) }, calm ? "Ligar animações" : "Desligar animações"));
+
+  bar.insertBefore(nav, corner);
+  corner.after(h("a", { class: "btn-primary btn-sm header-get", href: "/#baixar" }, label("baixar", "Baixar")), burger);
+  header.append(drop, sheet);
+  addEventListener("scroll", () => header.classList.toggle("is-floating", scrollY > 12), { passive: true });
+  header.classList.toggle("is-floating", scrollY > 12);
+  addEventListener("resize", () => {
+    hide();
+    slide(here);
+  });
+  document.fonts?.ready.then(() => slide(here));
+
+  // A página da conta cuida do próprio login. Nas outras, só pergunta ao servidor quem já entrou neste navegador.
+  if (!document.getElementById("pessoa")) {
+    if (!saved.get("entrou")) who(null);
+    else {
+      call("GET", "/eu").then((me) => {
+        csrf = me.csrf;
+        who(me);
+      }, (e) => (e.status === 401 ? who(null) : undefined));
+    }
+  }
+  return { who, mark, hide, header };
+})();
 
 // ---------- Gráfico ----------
 
