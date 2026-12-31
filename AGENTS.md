@@ -50,13 +50,22 @@ O menu do topo é montado por `base.js` em todas as páginas, também nas do ser
 - Anime só `transform` e `opacity`. Sombra borrada dentro da cena 3D, filtro em SVG e fundo que se move com a rolagem já derrubaram o FPS da página. Meça antes de entregar.
 - O que passa da borda é cortado em `#conteudo`.
 
+## Inglês
+
+- Quem está no Brasil ou usa o navegador em português vê em português. O resto vê em inglês. O botão com o globo troca, e `?lang=en` abre direto em inglês.
+- Escreva sempre em português. No HTML, `base.js` traduz sozinho. No JavaScript, todo texto que a pessoa lê passa por `tr`: ``tr`Salas` `` ou ``tr`Últimas ${n}` ``.
+- A tradução entra em `ingles.js`. Se o texto aparece em `base.js`, `perfil.js`, `clipe.js` ou nas páginas do servidor, entra em `COMMON`, dentro de `base.js`.
+- Nome de pessoa, de sala, de clipe e as novidades de cada versão não são traduzidos.
+- Data e número usam `LOCALE`, nunca `"pt-BR"` direto.
+- `python scripts\ingles.py`, na `toco-platform`, mostra o que falta. Sem tradução, o site não é publicado.
+
 ## Frases que dependem da versão
 
 `data-ate="2.51.0"` aparece até essa versão sair, e `data-desde="2.51.0"` depois. `script.js` olha a lista de versões do GitHub e troca sozinho. O botão de baixar também passa sozinho para o instalador quando ele existir.
 
 ## Textos
 
-Curtos, diretos, em português simples. Sem frase de propaganda, sem termo técnico, sem inglês desnecessário.
+Curtos, diretos, em português simples. Sem frase de propaganda, sem termo técnico, sem inglês desnecessário. A tradução segue a mesma regra e usa os nomes que o programa já usa em inglês.
 
 ## Conferir antes de entregar
 

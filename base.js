@@ -27,6 +27,262 @@ function setMotion(on) {
   location.reload();
 }
 
+// ---------- Idioma ----------
+
+// Em português para quem está no Brasil ou usa o navegador em português. O resto do mundo vê em inglês, e o botão troca.
+// `movimento.js` decide antes de a página aparecer. As páginas montadas pelo servidor não o carregam, e valem o mesmo aqui.
+const english = (() => {
+  const root = document.documentElement;
+  if (!root.dataset.idioma) {
+    const asked = new URLSearchParams(location.search).get("lang");
+    const chosen = asked === "en" || asked === "pt" ? asked : saved.get("idioma");
+    const brazil = /^(Brazil\/|America\/(Araguaina|Bahia|Belem|Boa_Vista|Campo_Grande|Cuiaba|Eirunepe|Fortaleza|Maceio|Manaus|Noronha|Porto_Acre|Porto_Velho|Recife|Rio_Branco|Santarem|Sao_Paulo)$)/;
+    const here = brazil.test(Intl.DateTimeFormat().resolvedOptions().timeZone) || /^pt/i.test(navigator.language) || /bot|crawl|spider|inspection/i.test(navigator.userAgent);
+    root.dataset.idioma = (chosen ? chosen === "en" : !here) ? "en" : "pt";
+  }
+  return root.dataset.idioma === "en";
+})();
+const LOCALE = english ? "en" : "pt-BR";
+function setLanguage(lang) {
+  saved.set("idioma", lang);
+  const to = new URL(location.href);
+  to.searchParams.delete("lang");
+  // Sem poder guardar a escolha, ela vai no endereço.
+  if (saved.get("idioma") !== lang) to.searchParams.set("lang", lang);
+  history.replaceState(null, "", to);
+  location.reload();
+}
+
+const COMMON = {
+  "Início": "Home",
+  "Pular para o conteúdo": "Skip to content",
+  "TOCO, página inicial": "TOCO, home page",
+  "TOCO, início da página": "TOCO, top of the page",
+  "O TOCO não é um produto oficial do HaxBall.": "TOCO is not an official HaxBall product.",
+  "Privacidade": "Privacy",
+  "Minha conta": "My account",
+  "Carregando…": "Loading…",
+  "Esta página precisa de JavaScript ligado no navegador.": "This page needs JavaScript turned on in your browser.",
+  "Ir para o início": "Go to the home page",
+  "Navegação principal": "Main navigation",
+  "O programa": "The app",
+  "Trailer": "Trailer",
+  "Cores": "Colors",
+  "Estatísticas": "Stats",
+  "Comunidades": "Communities",
+  "Novidades": "What's new",
+  "Partida": "Match",
+  "Camisas, placar e chat": "Kits, scoreboard and chat",
+  "Salas": "Rooms",
+  "Busca, filtros e favoritas": "Search, filters and favorites",
+  "Avisos": "Notices",
+  "Eventos e jogos marcados": "Events and scheduled matches",
+  "Treinar": "Train",
+  "Lições de SpaceBounce": "SpaceBounce lessons",
+  "Replays": "Replays",
+  "Reveja quadro a quadro": "Watch frame by frame",
+  "Clipes": "Clips",
+  "Seus gols guardados": "Your goals, saved",
+  "Criar vídeo": "Make a video",
+  "Corte e câmera lenta": "Cuts and slow motion",
+  "Controles": "Controls",
+  "As teclas que você quiser": "Any keys you like",
+  "Discord do TOCO": "TOCO Discord",
+  "Novidades, suporte e conversa": "News, support and chat",
+  "SpaceBounce com os clubes brasileiros": "SpaceBounce with Brazilian clubs",
+  "Vôlei e futevôlei, 4 contra 4": "Volleyball and footvolley, 4v4",
+  "SpaceBounce, Roulette e Despacito": "SpaceBounce, Roulette and Despacito",
+  "Abrir menu": "Open menu",
+  "Fechar menu": "Close menu",
+  "Menu": "Menu",
+  "Telas do programa": "App screens",
+  "Baixar TOCO": "Download TOCO",
+  "Baixar": "Download",
+  "Entrar": "Sign in",
+  "Entre com o Discord": "Sign in with Discord",
+  "Entrar com o Discord": "Sign in with Discord",
+  "Seus gols, vitórias e partidas guardados": "Your goals, wins and matches, saved",
+  "Um link para mandar cada clipe aos amigos": "A link to send each clip to your friends",
+  "Sem senha nova: não vemos a sua nem as suas mensagens": "No new password: we never see yours or your messages",
+  "Quem cria a conta entra também no servidor do TOCO no Discord. Dá para sair de lá quando quiser.": "Creating an account also adds you to the TOCO server on Discord. You can leave it anytime.",
+  "O que fica guardado": "What we keep",
+  "Conectado pelo Discord": "Signed in with Discord",
+  "Minhas estatísticas": "My stats",
+  "Partidas": "Matches",
+  "Abrir painel": "Open the panel",
+  "Sair": "Sign out",
+  "Ligar animações": "Turn on animations",
+  "Desligar animações": "Turn off animations",
+  "Sem conexão com o servidor. Confira sua internet e tente de novo.": "No connection to the server. Check your internet and try again.",
+  "Não deu certo. Tente de novo.": "It did not work. Try again.",
+  "Copiado": "Copied",
+  "Copiar link": "Copy link",
+  "Copie o link:": "Copy the link:",
+  "hoje, {}": "today, {}",
+  "ontem, {}": "yesterday, {}",
+  "Dia": "Day",
+  "Mês": "Month",
+  "Gols": "Goals",
+  "Assistências": "Assists",
+  "Vitórias": "Wins",
+  "Bumps": "Bumps",
+  "Passes": "Passes",
+  "Chutes": "Kicks",
+  "gol": "goal",
+  "gols": "goals",
+  "assistência": "assist",
+  "assistências": "assists",
+  "partida": "match",
+  "partidas": "matches",
+  "vitória": "win",
+  "vitórias": "wins",
+  "empate": "draw",
+  "empates": "draws",
+  "derrota": "loss",
+  "derrotas": "losses",
+  "bump": "bump",
+  "bumps": "bumps",
+  "passe": "pass",
+  "passes": "passes",
+  "chute": "kick",
+  "chutes": "kicks",
+  "{} {} por partida": "{} {} per match",
+  "em {}": "in {}",
+  "{} por partida ao longo do período. Use as setas para ler cada valor.": "{} per match over the period. Use the arrow keys to read each value.",
+  "{} ao longo do período. Use as setas para ler cada valor.": "{} over the period. Use the arrow keys to read each value.",
+  "O que mostrar": "What to show",
+  "Evolução": "Progress",
+  "Total ou média": "Total or average",
+  "Total": "Total",
+  "Por partida": "Per match",
+  "Ver gráfico": "See the chart",
+  "Ver em tabela": "See as a table",
+  "V": "W",
+  "E": "D",
+  "D": "L",
+  "S": "Q",
+  "Vitória": "Win",
+  "Empate": "Draw",
+  "Derrota": "Loss",
+  "Saiu antes": "Left early",
+  "{}, {} a {}": "{}, {} to {}",
+  "Goleiro": "Goalkeeper",
+  "Defensor": "Defender",
+  "Meio-campo": "Midfielder",
+  "Atacante": "Striker",
+  "Vermelho": "Red",
+  "Laranja": "Orange",
+  "Verde": "Green",
+  "Azul": "Blue",
+  "Roxo": "Purple",
+  "Cinza": "Gray",
+  "Partes do perfil": "Parts of the profile",
+  "Período": "Period",
+  "7 dias": "7 days",
+  "30 dias": "30 days",
+  "90 dias": "90 days",
+  "Tudo": "All",
+  "Última partida": "Last match",
+  "Últimas {}": "Last {}",
+  "Gols por partida": "Goals per match",
+  "Perfil de {}": "{}'s profile",
+  "No TOCO desde {}": "On TOCO since {}",
+  "Assist.": "Assists",
+  "Posse": "Possession",
+  "Tempo": "Time",
+  "Últimas partidas": "Last matches",
+  "Placar": "Score",
+  "Sala": "Room",
+  "Resultados": "Results",
+  "{} de fora: saída antes do fim.": "{} not counted: you left before the end.",
+  "partida ficou": "match",
+  "partidas ficaram": "matches",
+  "Gols contra": "Own goals",
+  "Números": "Numbers",
+  "Número": "Number",
+  "Mais gols em uma partida": "Most goals in a match",
+  "Vitórias seguidas": "Wins in a row",
+  "Mais gols em um dia": "Most goals in a day",
+  "Posse de bola": "Ball possession",
+  "Tempo em campo": "Time on the pitch",
+  "Marcas": "Records",
+  "Clipes em destaque": "Featured clips",
+  "Ver o clipe {}": "Watch the clip {}",
+  "Destaque": "Featured",
+  "Some em {}": "{} left",
+  "Visão geral": "Overview",
+  "Clipes ({})": "Clips ({})",
+  "Ver todos": "See all",
+  "Nenhuma partida nos últimos {} dias.": "No matches in the last {} days.",
+  "{} ainda não tem partida guardada.": "{} has no saved matches yet.",
+  "Este clipe saiu do ar": "This clip is no longer online",
+  "No ar por até 24 horas": "Online for up to 24 hours",
+  "Clipe de {}": "Clip by {}",
+  "Conteúdo ofensivo ou assédio": "Offensive content or harassment",
+  "Mostra dados pessoais de alguém": "Shows someone's personal data",
+  "Usa algo meu sem permissão": "Uses something of mine without permission",
+  "Outro motivo": "Another reason",
+  "Motivo": "Reason",
+  "Denunciar": "Report",
+  "Denunciar este clipe": "Report this clip",
+  "A equipe do TOCO recebe a denúncia e decide se tira o clipe do ar.": "The TOCO team gets the report and decides whether to take the clip down.",
+  "Fechar": "Close",
+  "Denúncia enviada. Obrigado por avisar.": "Report sent. Thanks for telling us.",
+  "Seu navegador não mostra este vídeo.": "Your browser cannot show this video.",
+  "Gravado no TOCO": "Recorded with TOCO",
+  ", o programa para jogar HaxBall no PC. Ele salva a jogada, corta o vídeo e manda o link.": ", the app to play HaxBall on PC. It saves the play, cuts the video and sends the link.",
+  "Conhecer o TOCO": "Get to know TOCO",
+  "Atualize a página e tente de novo": "Refresh the page and try again",
+  "Espere um minuto e tente de novo": "Wait a minute and try again",
+  "Escolha um motivo": "Choose a reason",
+  "Esse item não existe mais": "This no longer exists",
+  "O servidor acabou de ligar. Tente de novo em instantes": "The server has just started. Try again in a moment",
+  "Sua conta não abre o painel": "Your account cannot open the panel",
+  "Entre de novo com o Discord para abrir o painel": "Sign in with Discord again to open the panel",
+  "Você já destacou 4 clipes. Tire um para pôr outro no lugar": "You already have 4 featured clips. Remove one to add another",
+  "Escolha uma posição e uma cor da lista": "Choose a position and a color from the list",
+  "Abra esta página pelo botão do TOCO": "Open this page with the button in TOCO",
+  "Algo deu errado": "Something went wrong",
+  "O problema é do nosso lado. Tente de novo em instantes.": "The problem is on our side. Try again in a moment.",
+  "Este clipe não está mais no ar": "This clip is no longer online",
+  "Cada clipe fica no ar por 24 horas. Peça para quem mandou enviar de novo pelo TOCO.": "Each clip stays online for 24 hours. Ask whoever sent it to send it again from TOCO.",
+  "Esse perfil não está aberto": "This profile is not public",
+  "O dono desligou o perfil público ou o link está errado.": "The owner turned off the public profile or the link is wrong.",
+  "Esse perfil não existe ou não é público": "This profile does not exist or is not public",
+  "Entre com o Discord para continuar": "Sign in with Discord to continue",
+};
+const WORDS = typeof ENGLISH === "undefined" ? COMMON : { ...COMMON, ...ENGLISH };
+
+/** Texto que a pessoa lê. O código traz o português, e no site em inglês sai a tradução: tr`Salas`, tr`Últimas ${n}` ou tr(texto). */
+function tr(text, ...values) {
+  const key = typeof text === "string" ? text : text.join("{}");
+  const bare = key.trim();
+  const out = english && Object.hasOwn(WORDS, bare) ? key.replace(bare, () => WORDS[bare]) : key;
+  let next = 0;
+  return values.length ? out.replace(/\{\}/g, () => values[next++]) : out;
+}
+
+if (english) {
+  const root = document.documentElement;
+  root.lang = "en";
+  document.title = tr(document.title);
+  const about = document.querySelector('meta[name="description"]');
+  if (about) about.content = tr(about.content);
+  // Quem procura em inglês no Google cai neste endereço.
+  const main = document.querySelector('link[rel="canonical"]');
+  if (main && new URLSearchParams(location.search).get("lang") === "en") main.href += "?lang=en";
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n.nodeType === Node.TEXT_NODE) {
+      // O título de um clipe e o nome de uma pessoa foram escritos por alguém, e ficam como estão.
+      if (n.data.trim() && !n.parentElement.closest(".clip-text h1, #perfil h1")) n.data = tr(n.data.replace(/\s+/g, " "));
+    } else {
+      for (const name of ["alt", "aria-label"]) if (n.hasAttribute(name)) n.setAttribute(name, tr(n.getAttribute(name)));
+    }
+  }
+}
+document.documentElement.classList.remove("traduzindo");
+
 // ---------- Apoio ----------
 
 function h(tag, props, ...kids) {
@@ -49,9 +305,9 @@ function svg(draw) {
   }
 }
 
-const num = (n) => n.toLocaleString("pt-BR");
-const rate = (n) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const many = (n, one, more) => `${num(n)} ${n === 1 ? one : more}`;
+const num = (n) => n.toLocaleString(LOCALE);
+const rate = (n) => n.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const many = (n, one, more) => `${num(n)} ${tr(n === 1 ? one : more)}`;
 function time(s) {
   if (s < 3600) return `${Math.floor(s / 60)} min`;
   const min = Math.floor((s % 3600) / 60);
@@ -62,10 +318,10 @@ function when(t) {
   const d = new Date(t * 1000);
   const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((start(new Date()) - start(d)) / 86400000);
-  const hour = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (days === 0) return `hoje, ${hour}`;
-  if (days === 1) return `ontem, ${hour}`;
-  return `${d.toLocaleDateString("pt-BR", { day: "numeric", month: "short", ...(days > 300 && { year: "numeric" }) }).replace(".", "")}, ${hour}`;
+  const hour = d.toLocaleTimeString(LOCALE, { hour: english ? "numeric" : "2-digit", minute: "2-digit" });
+  if (days === 0) return tr`hoje, ${hour}`;
+  if (days === 1) return tr`ontem, ${hour}`;
+  return `${d.toLocaleDateString(LOCALE, { day: "numeric", month: "short", ...(days > 300 && { year: "numeric" }) }).replace(".", "")}, ${hour}`;
 }
 
 class Refused extends Error {
@@ -84,10 +340,10 @@ async function call(method, path, body) {
       body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
     });
   } catch {
-    throw new Refused(0, "Sem conexão com o servidor. Confira sua internet e tente de novo.");
+    throw new Refused(0, tr`Sem conexão com o servidor. Confira sua internet e tente de novo.`);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Refused(res.status, data.error ?? "Não deu certo. Tente de novo.");
+  if (!res.ok) throw new Refused(res.status, tr(data.error ?? "Não deu certo. Tente de novo."));
   return data;
 }
 
@@ -111,12 +367,12 @@ function choice(label, options, value, pick) {
 async function copy(button, text) {
   try {
     await navigator.clipboard.writeText(text);
-    button.replaceChildren(...label("certo", "Copiado"));
+    button.replaceChildren(...label("certo", tr`Copiado`));
   } catch {
     // Alguns navegadores bloqueiam a cópia. A pessoa ainda consegue copiar à mão.
-    prompt("Copie o link:", text);
+    prompt(tr`Copie o link:`, text);
   }
-  setTimeout(() => button.replaceChildren(...label("link", "Copiar link")), 2000);
+  setTimeout(() => button.replaceChildren(...label("link", tr`Copiar link`)), 2000);
 }
 
 /** Foto do Discord, com a letra do nome enquanto ela não chega. */
@@ -133,19 +389,21 @@ function face(name, photo, big) {
 // O mesmo cabeçalho em todas as páginas. O HTML traz só a marca e um link para a conta, que bastam se o JavaScript falhar.
 
 const SCREENS = [
-  ["partida", "campo", "Partida", "Camisas, placar e chat"],
-  ["salas", "sala", "Salas", "Busca, filtros e favoritas"],
-  ["avisos", "sino", "Avisos", "Eventos e jogos marcados"],
-  ["treinar", "alvo", "Treinar", "Lições de SpaceBounce"],
-  ["replays", "replay", "Replays", "Reveja quadro a quadro"],
-  ["clipes", "filme", "Clipes", "Seus gols guardados"],
-  ["video", "tesoura", "Criar vídeo", "Corte e câmera lenta"],
-  ["controles", "teclado", "Controles", "As teclas que você quiser"],
+  ["partida", "campo", tr`Partida`, tr`Camisas, placar e chat`],
+  ["salas", "sala", tr`Salas`, tr`Busca, filtros e favoritas`],
+  ["avisos", "sino", tr`Avisos`, tr`Eventos e jogos marcados`],
+  ["treinar", "alvo", tr`Treinar`, tr`Lições de SpaceBounce`],
+  ["replays", "replay", tr`Replays`, tr`Reveja quadro a quadro`],
+  ["clipes", "filme", tr`Clipes`, tr`Seus gols guardados`],
+  ["video", "tesoura", tr`Criar vídeo`, tr`Corte e câmera lenta`],
+  ["controles", "teclado", tr`Controles`, tr`As teclas que você quiser`],
 ];
+const DISCORD = "https://discord.gg/Rv3KaHn9qe";
 const SERVERS = [
-  ["fsb", "FSB", "SpaceBounce com os clubes brasileiros", "https://discord.gg/CnJsDEpt9Y"],
-  ["voltra", "Voltra", "Vôlei e futevôlei, 4 contra 4", "https://discord.gg/KhjmVpRjze"],
-  ["hostmers", "Hostmers", "SpaceBounce, Roulette e Despacito", "https://discord.gg/JHQYHh3XQd"],
+  ["toco", tr`Discord do TOCO`, tr`Novidades, suporte e conversa`, DISCORD],
+  ["fsb", "FSB", tr`SpaceBounce com os clubes brasileiros`, "https://discord.gg/CnJsDEpt9Y"],
+  ["voltra", "Voltra", tr`Vôlei e futevôlei, 4 contra 4`, "https://discord.gg/KhjmVpRjze"],
+  ["hostmers", "Hostmers", tr`SpaceBounce, Roulette e Despacito`, "https://discord.gg/JHQYHh3XQd"],
 ];
 
 const menu = (() => {
@@ -239,7 +497,7 @@ const menu = (() => {
   // ----- Itens -----
   const arrow = () => svg(() => h("svg", { class: "icon chevron", "aria-hidden": "true" }, h("use", { href: "/imgs/icones.svg#abrir" })));
   const glow = h("span", { class: "nav-glow", "aria-hidden": "true" });
-  const nav = h("nav", { class: "nav", "aria-label": "Navegação principal" }, glow);
+  const nav = h("nav", { class: "nav", "aria-label": tr`Navegação principal` }, glow);
   const item = (text, href, spy) => nav.appendChild(href ? h("a", { class: "nav-item", href, "data-spy": spy }, text) : h("button", { type: "button", class: "nav-item", "data-spy": spy }, h("span", {}, text), arrow()));
 
   const preview = h("div", { class: "drop-view", "aria-hidden": "true" });
@@ -254,17 +512,17 @@ const menu = (() => {
       while (preview.children.length > 2) preview.firstChild.remove();
     });
   }
-  const screens = item("O programa", null, "por-dentro recursos");
+  const screens = item(tr`O programa`, null, "por-dentro recursos");
   pair("programa", screens, h("div", { class: "drop-program" },
     h("ul", { class: "drop-list two" }, SCREENS.map(([id, pic, name, text]) => h("li", {}, h("a", { href: `/#tela-${id}`, onpointerenter: () => peek(id), onfocus: () => peek(id) }, h("span", { class: "drop-icon" }, icon(pic)), h("span", {}, h("strong", {}, name), h("small", {}, text)))))),
     preview), true);
   screens.addEventListener("pointerenter", () => peek(SCREENS[0][0]));
   screens.addEventListener("click", () => peek(preview.dataset.now ?? SCREENS[0][0]));
-  item("Trailer", "/#trailer", "trailer");
-  item("Cores", "/#cores", "cores");
-  item("Estatísticas", "/#estatisticas", "estatisticas");
-  pair("discord", item("Comunidades", null, "comunidades"), h("ul", { class: "drop-list" }, SERVERS.map(([id, name, text, href]) => h("li", {}, h("a", { href, target: "_blank", rel: "noopener noreferrer" }, h("span", { class: `drop-icon server-${id}` }, icon("discord")), h("span", {}, h("strong", {}, name), h("small", {}, text)))))), true);
-  item("Novidades", "/#novidades");
+  item(tr`Trailer`, "/#trailer", "trailer");
+  item(tr`Cores`, "/#cores", "cores");
+  item(tr`Estatísticas`, "/#estatisticas", "estatisticas");
+  pair("discord", item(tr`Comunidades`, null, "comunidades"), h("ul", { class: "drop-list" }, SERVERS.map(([id, name, text, href]) => h("li", {}, h("a", { href, target: "_blank", rel: "noopener noreferrer" }, h("span", { class: `drop-icon server-${id}` }, icon("discord")), h("span", {}, h("strong", {}, name), h("small", {}, text)))))), true);
+  item(tr`Novidades`, "/#novidades");
 
   // A marca vermelha desliza até o item com o mouse e volta para a parte da página em que a pessoa está.
   let here = null;
@@ -282,18 +540,22 @@ const menu = (() => {
   nav.addEventListener("pointerover", (e) => canHover && slide(e.target.closest(".nav-item") ?? here));
   nav.addEventListener("pointerleave", () => slide(here));
 
+  // ----- O outro idioma -----
+  const other = (props) => h("button", { type: "button", lang: english ? "pt-BR" : "en", onclick: () => setLanguage(english ? "pt" : "en"), ...props }, label("mundo", english ? "Português" : "English"));
+
   // ----- Celular: o menu ocupa a tela toda -----
-  const burger = h("button", { type: "button", class: "menu-toggle", "aria-expanded": "false", "aria-controls": "menu-celular", "aria-label": "Abrir menu" }, h("span"), h("span"));
+  const burger = h("button", { type: "button", class: "menu-toggle", "aria-expanded": "false", "aria-controls": "menu-celular", "aria-label": tr`Abrir menu` }, h("span"), h("span"));
   const sheetWho = h("div", { class: "sheet-who" });
   const sheet = h("div", { class: "sheet", id: "menu-celular", hidden: true },
-    h("nav", { class: "sheet-nav", "aria-label": "Menu" }, [["Telas do programa", "/#por-dentro"], ["Trailer", "/#trailer"], ["Cores", "/#cores"], ["Estatísticas", "/#estatisticas"], ["Comunidades", "/#comunidades"], ["Novidades", "/#novidades"]].map(([text, href]) => h("a", { href }, h("span", {}, text), icon("seta")))),
+    h("nav", { class: "sheet-nav", "aria-label": tr`Menu` }, [[tr`Telas do programa`, "/#por-dentro"], [tr`Trailer`, "/#trailer"], [tr`Cores`, "/#cores"], [tr`Estatísticas`, "/#estatisticas"], [tr`Comunidades`, "/#comunidades"], [tr`Novidades`, "/#novidades"]].map(([text, href]) => h("a", { href }, h("span", {}, text), icon("seta")))),
     sheetWho,
-    h("a", { class: "btn-primary btn-lg", href: "/#baixar" }, label("baixar", "Baixar TOCO")));
+    other({ class: "btn-secondary btn-lg" }),
+    h("a", { class: "btn-primary btn-lg", href: "/#baixar" }, label("baixar", tr`Baixar TOCO`)));
   function full(on) {
     if (sheet.hidden === !on) return;
     sheet.hidden = !on;
     burger.setAttribute("aria-expanded", String(on));
-    burger.setAttribute("aria-label", on ? "Fechar menu" : "Abrir menu");
+    burger.setAttribute("aria-label", on ? tr`Fechar menu` : tr`Abrir menu`);
     document.documentElement.classList.toggle("is-locked", on);
   }
   burger.addEventListener("click", () => {
@@ -313,10 +575,10 @@ const menu = (() => {
 
   // ----- Quem está conectado -----
   const loginCard = () => h("div", { class: "login-card" },
-    h("h2", {}, "Entre com o Discord"),
-    h("ul", { class: "ticks" }, ["Seus gols, vitórias e partidas guardados", "Um link para mandar cada clipe aos amigos", "Sem senha nova: não vemos a sua nem as suas mensagens"].map((t) => h("li", {}, icon("certo"), t))),
-    h("a", { class: "btn-discord btn-lg shine", href: "/api/entrar" }, label("discord", "Entrar com o Discord")),
-    h("p", { class: "muted" }, "Quem cria a conta entra também no servidor do TOCO no Discord. Dá para sair de lá quando quiser. ", h("a", { href: "/privacidade" }, "O que fica guardado")));
+    h("h2", {}, tr`Entre com o Discord`),
+    h("ul", { class: "ticks" }, [tr`Seus gols, vitórias e partidas guardados`, tr`Um link para mandar cada clipe aos amigos`, tr`Sem senha nova: não vemos a sua nem as suas mensagens`].map((t) => h("li", {}, icon("certo"), t))),
+    h("a", { class: "btn-discord btn-lg shine", href: "/api/entrar" }, label("discord", tr`Entrar com o Discord`)),
+    h("p", { class: "muted" }, tr`Quem cria a conta entra também no servidor do TOCO no Discord. Dá para sair de lá quando quiser. `, h("a", { href: "/privacidade" }, tr`O que fica guardado`)));
 
   function accountCard({ account, photo }) {
     const link = (href, pic, text) => h("a", { href }, icon(pic), h("span", {}, text));
@@ -331,10 +593,10 @@ const menu = (() => {
       button.disabled = false;
     };
     const card = h("div", { class: "account-card" },
-      h("div", { class: "account-head" }, face(account.name, photo), h("div", {}, h("strong", {}, account.name), h("small", {}, "Conectado pelo Discord"))),
-      link("/conta", "grafico", "Minhas estatísticas"), link("/conta#partidas", "lista", "Partidas"), link("/conta#clipes", "filme", "Clipes"), link("/conta#conta", "ajustes", "Minha conta"));
+      h("div", { class: "account-head" }, face(account.name, photo), h("div", {}, h("strong", {}, account.name), h("small", {}, tr`Conectado pelo Discord`))),
+      link("/conta", "grafico", tr`Minhas estatísticas`), link("/conta#partidas", "lista", tr`Partidas`), link("/conta#clipes", "filme", tr`Clipes`), link("/conta#conta", "ajustes", tr`Minha conta`));
     if (account.admin) {
-      const panel = h("button", { type: "button" }, icon("escudo"), h("span", {}, "Abrir painel"));
+      const panel = h("button", { type: "button" }, icon("escudo"), h("span", {}, tr`Abrir painel`));
       panel.addEventListener("click", run(panel, async () => {
         try {
           location.assign((await call("POST", "/painel")).url);
@@ -346,7 +608,7 @@ const menu = (() => {
       }));
       card.append(panel);
     }
-    const out = h("button", { type: "button", class: "leave" }, icon("sair"), h("span", {}, "Sair"));
+    const out = h("button", { type: "button", class: "leave" }, icon("sair"), h("span", {}, tr`Sair`));
     out.addEventListener("click", run(out, async () => {
       await call("POST", "/sair");
       who(null);
@@ -364,7 +626,7 @@ const menu = (() => {
     header.classList.toggle("is-in", Boolean(me));
     const button = me
       ? h("button", { type: "button", class: "account-button" }, face(me.account.name, me.photo), h("span", { class: "name" }, me.account.name), arrow())
-      : h("button", { type: "button", class: "btn-discord btn-sm shine login-button" }, label("discord", "Entrar"));
+      : h("button", { type: "button", class: "btn-discord btn-sm shine login-button" }, label("discord", tr`Entrar`));
     corner.replaceChildren(...(me === false ? [] : [button]));
     sheetWho.replaceChildren(...(me === false ? [] : [me ? accountCard(me) : loginCard()]));
     if (me === false) return;
@@ -372,10 +634,12 @@ const menu = (() => {
     dispatchEvent(new CustomEvent("toco-conta", { detail: me }));
   }
 
-  document.querySelector(".footer-links")?.append(h("button", { type: "button", class: "footer-link-btn", onclick: () => setMotion(calm) }, calm ? "Ligar animações" : "Desligar animações"));
+  document.querySelector(".footer-links")?.prepend(h("a", { href: DISCORD, target: "_blank", rel: "noopener noreferrer" }, tr`Discord do TOCO`));
+  document.querySelector(".footer-links")?.append(other({ class: "footer-link-btn" }), h("button", { type: "button", class: "footer-link-btn", onclick: () => setMotion(calm) }, calm ? tr`Ligar animações` : tr`Desligar animações`));
 
   bar.insertBefore(nav, corner);
-  corner.after(h("a", { class: "btn-primary btn-sm header-get", href: "/#baixar" }, label("baixar", "Baixar")), burger);
+  corner.before(other({ class: "lang-switch" }));
+  corner.after(h("a", { class: "btn-primary btn-sm header-get", href: "/#baixar" }, label("baixar", tr`Baixar`)), burger);
   header.append(drop, sheet);
   addEventListener("scroll", () => header.classList.toggle("is-floating", scrollY > 12), { passive: true });
   header.classList.toggle("is-floating", scrollY > 12);
@@ -400,7 +664,7 @@ const menu = (() => {
 
 // ---------- Gráfico ----------
 
-const dayDate = (day, options) => new Date(day * 86400000).toLocaleDateString("pt-BR", { timeZone: "UTC", ...options }).replaceAll(".", "");
+const dayDate = (day, options) => new Date(day * 86400000).toLocaleDateString(LOCALE, { timeZone: "UTC", ...options }).replaceAll(".", "");
 
 /** Um item por dia, com os dias vazios. Período longo vira um item por mês. */
 function series(data, days) {
@@ -413,7 +677,7 @@ function series(data, days) {
       return { ...zero(), day, short: dayDate(day, { day: "numeric", month: "short" }).replace(" de ", " "), long: dayDate(day, { weekday: "long", day: "numeric", month: "long" }) };
     });
     for (const d of data.days) add(out[d.day - out[0].day] ?? zero(), d);
-    return { unit: "Dia", list: out };
+    return { unit: tr`Dia`, list: out };
   }
   const out = [];
   const date = (day) => new Date(day * 86400000);
@@ -426,12 +690,12 @@ function series(data, days) {
     const m = date(d.day);
     add(out.find((o) => o.key === `${m.getUTCFullYear()}-${m.getUTCMonth()}`), d);
   }
-  return { unit: "Mês", list: out };
+  return { unit: tr`Mês`, list: out };
 }
 
 const METRICS = {
-  goals: ["Gols", "gol", "gols"], assists: ["Assistências", "assistência", "assistências"], games: ["Partidas", "partida", "partidas"],
-  wins: ["Vitórias", "vitória", "vitórias"], bumps: ["Bumps", "bump", "bumps"], passes: ["Passes", "passe", "passes"], kicks: ["Chutes", "chute", "chutes"],
+  goals: [tr`Gols`, "gol", "gols"], assists: [tr`Assistências`, "assistência", "assistências"], games: [tr`Partidas`, "partida", "partidas"],
+  wins: [tr`Vitórias`, "vitória", "vitórias"], bumps: [tr`Bumps`, "bump", "bumps"], passes: [tr`Passes`, "passe", "passes"], kicks: [tr`Chutes`, "chute", "chutes"],
 };
 const KEYS = Object.keys(METRICS);
 
@@ -465,7 +729,7 @@ function plot(list, metric, average) {
   const [top, right, bottom, left] = [10, 6, 26, 38];
   const value = (d) => (average ? (d.games ? d[metric] / d.games : null) : d[metric]);
   const lines = ticks(Math.max(average ? 1 : 4, ...list.map((d) => value(d) ?? 0)));
-  const label = (v) => (Number.isInteger(v) ? num(v) : v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
+  const label = (v) => (Number.isInteger(v) ? num(v) : v.toLocaleString(LOCALE, { maximumFractionDigits: 2 }));
   const y = (v) => HEIGHT - bottom - (v / lines.at(-1)) * (HEIGHT - bottom - top);
   const known = list.map((d, i) => (value(d) === null ? -1 : i)).filter((i) => i >= 0);
   let on = null;
@@ -486,8 +750,8 @@ function plot(list, metric, average) {
       marks[i]?.classList.add("on");
       const d = list[i];
       const tip = h("div", { class: "tip", role: "status" }, h("span", {}, d.long),
-        h("strong", {}, average ? `${rate(value(d))} ${more} por partida` : many(d[metric], one, more)),
-        metric !== "games" && h("span", {}, `em ${many(d.games, "partida", "partidas")}`));
+        h("strong", {}, average ? tr`${rate(value(d))} ${tr(more)} por partida` : many(d[metric], one, more)),
+        metric !== "games" && h("span", {}, tr`em ${many(d.games, "partida", "partidas")}`));
       box.append(tip);
       tip.style.left = `${mid(i) > width / 2 ? mid(i) - tip.offsetWidth - 16 : mid(i) + 16}px`;
     };
@@ -497,7 +761,7 @@ function plot(list, metric, average) {
       return known[Math.max(0, Math.min(known.length - 1, at + way))];
     };
     box.replaceChildren(svg(() => h("svg", {
-      width, height: HEIGHT, role: "img", tabindex: 0, "aria-label": `${name}${average ? " por partida" : ""} ao longo do período. Use as setas para ler cada valor.`,
+      width, height: HEIGHT, role: "img", tabindex: 0, "aria-label": average ? tr`${name} por partida ao longo do período. Use as setas para ler cada valor.` : tr`${name} ao longo do período. Use as setas para ler cada valor.`,
       onpointermove: (e) => point(near(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - left) / slot))),
       onpointerleave: () => point(null),
       onfocus: (e) => e.currentTarget.matches(":focus-visible") && point(near(list.length - 1)),
@@ -536,18 +800,18 @@ function evolution(data, days) {
   const paint = () => {
     const shown = ["games", ...metrics().filter((k) => k !== "games")];
     if (!metrics().includes(metric)) metric = "goals";
-    pick.replaceChildren(choice("O que mostrar", metrics().map((k) => [k, METRICS[k][0]]), metric, (v) => {
+    pick.replaceChildren(choice(tr`O que mostrar`, metrics().map((k) => [k, METRICS[k][0]]), metric, (v) => {
       metric = v;
       draw();
     }));
     draw(shown);
   };
   const draw = (shown) => place.replaceChildren(table
-    ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": "Evolução" }, h("table", {},
+    ? h("div", { class: "scroll tall", tabindex: 0, role: "region", "aria-label": tr`Evolução` }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, unit), shown.map((k) => h("th", { class: "n" }, METRICS[k][0])))),
       h("tbody", {}, list.filter((d) => d.games).reverse().map((d) => h("tr", {}, h("td", {}, d.long), shown.map((k) => h("td", { class: "n" }, cell(d, k))))))))
     : plot(list, metric, average));
-  const mode = choice("Total ou média", [[false, "Total"], [true, "Por partida"]], false, (v) => {
+  const mode = choice(tr`Total ou média`, [[false, tr`Total`], [true, tr`Por partida`]], false, (v) => {
     average = v;
     paint();
   });
@@ -557,11 +821,11 @@ function evolution(data, days) {
     paint();
   });
   paint();
-  return card({}, h("div", { class: "card-head" }, title("grafico", "Evolução"), swap), h("div", { class: "chart-tools" }, pick, mode), place);
+  return card({}, h("div", { class: "card-head" }, title("grafico", tr`Evolução`), swap), h("div", { class: "chart-tools" }, pick, mode), place);
 }
 function swapper(change) {
   let table = false;
-  const words = () => (table ? label("grafico", "Ver gráfico") : label("tabela", "Ver em tabela"));
+  const words = () => (table ? label("grafico", tr`Ver gráfico`) : label("tabela", tr`Ver em tabela`));
   const button = h("button", { type: "button", class: "plain", onclick: () => {
     table = !table;
     button.replaceChildren(...words());
@@ -572,7 +836,7 @@ function swapper(change) {
 
 // ---------- Perfil ----------
 
-const RESULTS = { win: ["V", "Vitória"], draw: ["E", "Empate"], loss: ["D", "Derrota"], left: ["S", "Saiu antes"] };
+const RESULTS = { win: [tr`V`, tr`Vitória`], draw: [tr`E`, tr`Empate`], loss: [tr`D`, tr`Derrota`], left: [tr`S`, tr`Saiu antes`] };
 const resultOf = (g) => (!g.finished ? "left" : g.mine > g.theirs ? "win" : g.mine < g.theirs ? "loss" : "draw");
 const winRate = (t) => {
   const ended = t.wins + t.draws + t.losses;
@@ -580,12 +844,12 @@ const winRate = (t) => {
 };
 function badge(g) {
   const [letter, name] = RESULTS[resultOf(g)];
-  return h("span", { class: `badge ${resultOf(g)}`, title: `${name}, ${g.mine} a ${g.theirs}` }, h("span", { "aria-hidden": "true" }, letter), h("span", { class: "sr" }, `${name}, ${g.mine} a ${g.theirs}`));
+  return h("span", { class: `badge ${resultOf(g)}`, title: tr`${name}, ${g.mine} a ${g.theirs}` }, h("span", { "aria-hidden": "true" }, letter), h("span", { class: "sr" }, tr`${name}, ${g.mine} a ${g.theirs}`));
 }
 
-const POSITIONS = { goleiro: "Goleiro", defensor: "Defensor", meio: "Meio-campo", atacante: "Atacante" };
+const POSITIONS = { goleiro: tr`Goleiro`, defensor: tr`Defensor`, meio: tr`Meio-campo`, atacante: tr`Atacante` };
 const TAB_ICONS = { geral: "grafico", partidas: "lista", clipes: "filme", conta: "ajustes" };
-const COLORS = { vermelho: "Vermelho", laranja: "Laranja", verde: "Verde", azul: "Azul", roxo: "Roxo", cinza: "Cinza" };
+const COLORS = { vermelho: tr`Vermelho`, laranja: tr`Laranja`, verde: tr`Verde`, azul: tr`Azul`, roxo: tr`Roxo`, cinza: tr`Cinza` };
 
 /**
  * Topo do perfil: quem é, as últimas partidas, os números principais e as abas.
@@ -594,8 +858,8 @@ const COLORS = { vermelho: "Vermelho", laranja: "Laranja", verde: "Verde", azul:
 function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
   const last = h("div", { class: "player-last" });
   const strip = h("dl", { class: "player-stats" });
-  const month = new Date(since * 1000).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  const bar = h("div", { class: "tabs", role: "tablist", "aria-label": "Partes do perfil" });
+  const month = new Date(since * 1000).toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
+  const bar = h("div", { class: "tabs", role: "tablist", "aria-label": tr`Partes do perfil` });
   const show = (id) => {
     for (const [i, [tab, , panel]] of tabs.entries()) {
       bar.children[i].setAttribute("aria-selected", String(tab === id));
@@ -620,7 +884,7 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
       bar.children[next].focus();
     } }, label(TAB_ICONS[id], text)));
   }
-  const period = choice("Período", [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"], [0, "Tudo"]], 0, change);
+  const period = choice(tr`Período`, [[7, tr`7 dias`], [30, tr`30 dias`], [90, tr`90 dias`], [0, tr`Tudo`]], 0, change);
   const [picture, who] = [h("div"), h("div", { class: "player-who" })];
   const box = h("section", {},
     h("div", { class: "player-top" },
@@ -637,17 +901,17 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
   const fill = (t, recent) => {
     const played = t.games > 0;
     const per = (n) => (played ? rate(n / t.games) : "–");
-    last.replaceChildren(...(recent.length ? [h("span", {}, recent.length === 1 ? "Última partida" : `Últimas ${Math.min(10, recent.length)}`), h("div", {}, recent.slice(-10).map(badge))] : []));
-    strip.replaceChildren(...[["Partidas", num(t.games)], ["Vitórias", winRate(t)], ["Gols", num(t.goals)], ["Gols por partida", per(t.goals)], ["Assistências", num(t.assists)], ["Bumps", num(t.bumps)]]
+    last.replaceChildren(...(recent.length ? [h("span", {}, recent.length === 1 ? tr`Última partida` : tr`Últimas ${Math.min(10, recent.length)}`), h("div", {}, recent.slice(-10).map(badge))] : []));
+    strip.replaceChildren(...[[tr`Partidas`, num(t.games)], [tr`Vitórias`, winRate(t)], [tr`Gols`, num(t.goals)], [tr`Gols por partida`, per(t.goals)], [tr`Assistências`, num(t.assists)], [tr`Bumps`, num(t.bumps)]]
       .map(([what, value]) => h("div", {}, h("dt", {}, what), h("dd", {}, value))));
   };
   /** Mostra o que a pessoa escreveu no perfil. A tela de editar usa isto como prévia. */
   const look = (p) => {
     // Só cor e posição da lista: o que vem de fora nunca vira classe nem texto solto.
     box.className = `player tone-${Object.hasOwn(COLORS, p.color) ? p.color : "vermelho"}`;
-    box.setAttribute("aria-label", `Perfil de ${p.name}`);
+    box.setAttribute("aria-label", tr`Perfil de ${p.name}`);
     if (!photo || !picture.firstChild) picture.replaceChildren(face(p.name, photo, true));
-    who.replaceChildren(h("h1", {}, p.name), h("p", {}, user && h("span", {}, `@${user}`), Object.hasOwn(POSITIONS, p.position) && h("span", {}, POSITIONS[p.position]), h("span", {}, `No TOCO desde ${month}`)), ...(p.bio ? [h("p", { class: "player-bio" }, p.bio)] : []));
+    who.replaceChildren(h("h1", {}, p.name), h("p", {}, user && h("span", {}, `@${user}`), Object.hasOwn(POSITIONS, p.position) && h("span", {}, POSITIONS[p.position]), h("span", {}, tr`No TOCO desde ${month}`)), ...(p.bio ? [h("p", { class: "player-bio" }, p.bio)] : []));
   };
   look({ name, ...rest });
   return { box, fill, go, look, panels: tabs.map(([, , panel]) => panel) };
@@ -655,10 +919,10 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
 
 /** Partidas em tabela, da mais nova para a mais antiga. `where` põe a sala e o horário, que só o dono vê. */
 function gameTable(list, where, foot) {
-  const cells = [["Gols", (g) => num(g.goals)], ["Assist.", (g) => num(g.assists)], ["Bumps", (g) => num(g.bumps)], ["Passes", (g) => num(g.passes), "less"], ["Chutes", (g) => num(g.kicks), "less"], ["Posse", (g) => `${g.ball_share}%`, "less"], ["Tempo", (g) => clock(g.seconds), "less"]];
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", list.length === 1 ? "Última partida" : "Últimas partidas"), foot),
+  const cells = [[tr`Gols`, (g) => num(g.goals)], [tr`Assist.`, (g) => num(g.assists)], [tr`Bumps`, (g) => num(g.bumps)], [tr`Passes`, (g) => num(g.passes), "less"], [tr`Chutes`, (g) => num(g.kicks), "less"], [tr`Posse`, (g) => `${g.ball_share}%`, "less"], [tr`Tempo`, (g) => clock(g.seconds), "less"]];
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", list.length === 1 ? tr`Última partida` : tr`Últimas partidas`), foot),
     h("table", { class: `games ${where ? "with-room" : ""}` },
-      h("thead", {}, h("tr", {}, h("th", {}, "Placar"), where && h("th", { class: "room" }, "Sala"), cells.map(([name, , less]) => h("th", { class: `n ${less ?? ""}` }, name)))),
+      h("thead", {}, h("tr", {}, h("th", {}, tr`Placar`), where && h("th", { class: "room" }, tr`Sala`), cells.map(([name, , less]) => h("th", { class: `n ${less ?? ""}` }, name)))),
       h("tbody", {}, list.map((g) => h("tr", { class: resultOf(g) }, h("td", {}, h("div", { class: "score" }, badge(g), h("strong", { "aria-hidden": "true" }, `${g.mine} : ${g.theirs}`))), where && h("td", { class: "room" }, where(g)),
         cells.map(([, value, less]) => h("td", { class: `n ${less ?? ""}` }, value(g))))))));
 }
@@ -678,25 +942,25 @@ function outcome(t) {
       from += long;
       return arc;
     })));
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("trofeu", "Resultados")),
-    h("div", { class: "outcome" }, h("div", { class: "donut" }, ring, h("p", {}, h("strong", {}, winRate(t)), h("span", {}, "vitórias"))),
-      h("ul", {}, parts.map(([tone, n, one, more]) => h("li", {}, h("i", { class: tone }), h("strong", {}, num(n)), n === 1 ? one : more)))),
-    t.games > ended && h("p", { class: "muted" }, `${many(t.games - ended, "partida ficou", "partidas ficaram")} de fora: saída antes do fim.`));
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("trofeu", tr`Resultados`)),
+    h("div", { class: "outcome" }, h("div", { class: "donut" }, ring, h("p", {}, h("strong", {}, winRate(t)), h("span", {}, tr`vitórias`))),
+      h("ul", {}, parts.map(([tone, n, one, more]) => h("li", {}, h("i", { class: tone }), h("strong", {}, num(n)), tr(n === 1 ? one : more))))),
+    t.games > ended && h("p", { class: "muted" }, tr`${many(t.games - ended, "partida ficou", "partidas ficaram")} de fora: saída antes do fim.`));
 }
 
 /** Total e média de cada número. */
 function numbers(t) {
-  const rows = [["Gols", t.goals], ["Assistências", t.assists], ["Bumps", t.bumps], ["Passes", t.passes], ["Chutes", t.kicks], t.own_goals > 0 && ["Gols contra", t.own_goals]].filter(Boolean);
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("numeros", "Números")),
-    h("table", { class: "numbers" }, h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr" }, "Número")), h("th", { class: "n" }, "Total"), h("th", { class: "n" }, "Por partida"))),
+  const rows = [[tr`Gols`, t.goals], [tr`Assistências`, t.assists], [tr`Bumps`, t.bumps], [tr`Passes`, t.passes], [tr`Chutes`, t.kicks], t.own_goals > 0 && [tr`Gols contra`, t.own_goals]].filter(Boolean);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("numeros", tr`Números`)),
+    h("table", { class: "numbers" }, h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr" }, tr`Número`)), h("th", { class: "n" }, tr`Total`), h("th", { class: "n" }, tr`Por partida`))),
       h("tbody", {}, rows.map(([name, n]) => h("tr", {}, h("td", {}, name), h("td", { class: "n" }, num(n)), h("td", { class: "n" }, rate(n / t.games)))))));
 }
 
 function records(t, data) {
   const top = data.days.reduce((a, b) => (b.goals > (a?.goals ?? 0) ? b : a), null);
-  const rows = [["Mais gols em uma partida", num(t.best)], ["Vitórias seguidas", num(t.streak)], top && ["Mais gols em um dia", num(top.goals), dayDate(top.day, { day: "numeric", month: "short" })],
-    ["Posse de bola", `${t.ball_share}%`], ["Tempo em campo", time(t.seconds)]].filter(Boolean);
-  return card({ class: "stack" }, h("div", { class: "card-head" }, title("medalha", "Marcas")),
+  const rows = [[tr`Mais gols em uma partida`, num(t.best)], [tr`Vitórias seguidas`, num(t.streak)], top && [tr`Mais gols em um dia`, num(top.goals), dayDate(top.day, { day: "numeric", month: "short" })],
+    [tr`Posse de bola`, `${t.ball_share}%`], [tr`Tempo em campo`, time(t.seconds)]].filter(Boolean);
+  return card({ class: "stack" }, h("div", { class: "card-head" }, title("medalha", tr`Marcas`)),
     h("dl", { class: "records" }, rows.map(([name, value, more]) => h("div", {}, h("dt", {}, name, more && h("span", {}, more)), h("dd", {}, value)))));
 }
 
@@ -711,7 +975,7 @@ function spotlight(data, more) {
   const listed = data.clips.filter((c) => c.listed);
   const pinned = listed.filter((c) => c.pinned);
   const some = (pinned.length ? pinned : listed).slice(0, 4);
-  return some.length > 0 && card({ class: "stack" }, h("div", { class: "card-head" }, title(pinned.length ? "estrela-cheia" : "filme", pinned.length ? "Clipes em destaque" : "Clipes"), more), h("ul", { class: `clips top top-${some.length}` }, some.map((c) => clipCard(c, data.now))));
+  return some.length > 0 && card({ class: "stack" }, h("div", { class: "card-head" }, title(pinned.length ? "estrela-cheia" : "filme", pinned.length ? tr`Clipes em destaque` : tr`Clipes`), more), h("ul", { class: `clips top top-${some.length}` }, some.map((c) => clipCard(c, data.now))));
 }
 
 /** `tools` são os botões de quem é dono. Sem eles, o cartão só abre o clipe. */
@@ -719,7 +983,7 @@ function clipCard(c, now, tools) {
   const img = h("img", { src: c.cover, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
   img.addEventListener("error", () => img.remove());
   return h("li", { class: "clip" },
-    h("a", { class: "clip-cover", href: `/c/${c.id}`, "aria-label": `Ver o clipe ${c.title}` }, img, tools && c.pinned && h("span", { class: "clip-pin" }, label("estrela-cheia", "Destaque")), h("span", { class: "clip-time" }, clock(Math.round(c.seconds)))),
-    h("div", { class: "clip-info" }, h("strong", {}, c.title), h("p", { class: "muted" }, `Some em ${left(c.expires_at - now)}`)),
+    h("a", { class: "clip-cover", href: `/c/${c.id}`, "aria-label": tr`Ver o clipe ${c.title}` }, img, tools && c.pinned && h("span", { class: "clip-pin" }, label("estrela-cheia", tr`Destaque`)), h("span", { class: "clip-time" }, clock(Math.round(c.seconds)))),
+    h("div", { class: "clip-info" }, h("strong", {}, c.title), h("p", { class: "muted" }, tr`Some em ${left(c.expires_at - now)}`)),
     tools && h("div", { class: "clip-tools" }, tools));
 }

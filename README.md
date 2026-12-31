@@ -15,7 +15,8 @@ HTML, CSS e JavaScript simples, sem montagem e sem biblioteca. O que está nesta
 | `perfil.js` | O perfil que outras pessoas veem, em `/u/...` |
 | `clipe.js` | A página de um clipe, em `/c/...` |
 | `base.js` | O que todas as páginas dividem: menu do topo, login, textos, ícones, gráficos, cartões |
-| `movimento.js` | Decide, antes de a página aparecer, se ela tem animação |
+| `ingles.js` | O inglês dos textos da página inicial, da conta e das páginas de texto |
+| `movimento.js` | Decide, antes de a página aparecer, o idioma e se ela tem animação |
 | `privacidade.html`, `404.html` | Páginas de texto |
 | `style.css` | Todo o visual |
 | `imgs/icones.svg` | Todos os ícones, um por `symbol` |
@@ -44,6 +45,17 @@ As páginas de conta precisam do servidor. O guia do projeto `toco-platform` exp
 
 Os originais ficam em `toco-video-imagens-e-voz/public/tela`, fora deste repositório. Para trocar uma imagem, use o mesmo nome e o mesmo tamanho. Partida e Replays ainda usam fotos antigas.
 
+## Vídeo de apresentação
+
+| Arquivo | O que é |
+| --- | --- |
+| `media/trailer/apresentacao.m3u8` | O vídeo em duas qualidades, em pedaços. Safari e Chrome novo usam este |
+| `media/toco-trailer.mp4` | O mesmo vídeo em um arquivo só, para o Firefox. Precisa ficar abaixo de 25 MB, que é o limite do Cloudflare |
+| `media/trailer-en.vtt` | As legendas em inglês. O vídeo não tem fala: elas traduzem o que está escrito na tela |
+| `imgs/video-poster.webp` | A capa |
+
+Trocou o vídeo? Confira os capítulos no `index.html` e os tempos das legendas.
+
 ## Publicar
 
 Quem cuida do projeto roda, na pasta `toco-platform`:
@@ -52,7 +64,7 @@ Quem cuida do projeto roda, na pasta `toco-platform`:
 python scripts\site.py
 ```
 
-Só vão ao ar `.html`, `.css`, `.js`, `_headers`, fontes, imagens e vídeos. Os documentos desta pasta ficam de fora.
+Antes de enviar, ele confere se todo texto tem tradução. Só vão ao ar `.html`, `.css`, `.js`, `_headers`, fontes, imagens, vídeos e legendas. Os documentos desta pasta ficam de fora.
 
 O endereço antigo, `guivtl.github.io/toco`, só leva para `apptoco.com`. A página dele fica na branch `gh-pages`. Não junte essa branch com a `main`.
 

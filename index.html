@@ -7,6 +7,9 @@
   <meta name="description" content="Entre nas mesmas salas do HaxBall por um programa. Treine SpaceBounce, reveja partidas e salve suas jogadas em vídeo.">
   <meta name="theme-color" content="#0D0C0E">
   <link rel="canonical" href="https://apptoco.com/">
+  <link rel="alternate" hreflang="pt-BR" href="https://apptoco.com/">
+  <link rel="alternate" hreflang="en" href="https://apptoco.com/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://apptoco.com/">
 
   <!-- Prévia do link no Discord e nas redes -->
   <meta property="og:type" content="website">
@@ -25,6 +28,7 @@
   <link rel="preload" href="/fonts/chakra-petch.ttf" as="font" type="font/ttf" crossorigin>
   <script src="/movimento.js"></script>
   <link rel="stylesheet" href="/style.css">
+  <script src="/ingles.js" defer></script>
   <script src="/base.js" defer></script>
   <script src="/script.js" defer></script>
 </head>
@@ -71,11 +75,11 @@
           </p>
 
           <div class="hero-actions rise">
-            <a href="/#baixar" class="btn-primary btn-lg pull"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span data-info="baixar">Baixar TOCO</span></a>
+            <a href="/#baixar" class="btn-primary btn-lg"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span data-info="baixar">Baixar TOCO</span></a>
             <a href="/#trailer" class="btn-secondary btn-lg" id="watch-trailer-cta">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.75a1 1 0 0 1 1.52-.85l11.2 7.25a1 1 0 0 1 0 1.7L8.52 20.1A1 1 0 0 1 7 19.25V4.75z"/></svg>
               <span>Ver o trailer</span>
-              <span class="btn-meta">2:05</span>
+              <span class="btn-meta">1:31</span>
             </a>
           </div>
 
@@ -134,7 +138,7 @@
         <div class="section-head section-head--split">
           <div>
             <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Trailer</span></div>
-            <h2 class="section-title">O TOCO em <span class="text-accent">dois minutos</span></h2>
+            <h2 class="section-title">O TOCO em <span class="text-accent">um minuto e meio</span></h2>
           </div>
           <p class="section-desc">Clique em um capítulo para ir direto a ele.</p>
         </div>
@@ -146,8 +150,9 @@
             <span class="bracket bracket--bl" aria-hidden="true"></span>
             <span class="bracket bracket--br" aria-hidden="true"></span>
             <video id="toco-video" class="cinema-video" poster="/imgs/video-poster.webp" preload="metadata" playsinline>
-              <source src="/media/trailer/trailer.m3u8" type="application/vnd.apple.mpegurl">
+              <source src="/media/trailer/apresentacao.m3u8" type="application/vnd.apple.mpegurl">
               <source src="/media/toco-trailer.mp4" type="video/mp4">
+              <track kind="subtitles" srclang="en" label="English" src="/media/trailer-en.vtt">
             </video>
             <button type="button" class="cinema-play-overlay" id="video-play-overlay" aria-label="Ver o trailer do TOCO">
               <span class="play-ring">
@@ -158,12 +163,14 @@
           </div>
 
           <div class="chapter-rail" role="group" aria-label="Capítulos do trailer">
-            <button type="button" class="chapter-btn is-active" data-seek="0"><span class="chapter-time mono">0:00</span><span class="chapter-name">O rebote</span></button>
-            <button type="button" class="chapter-btn" data-seek="12"><span class="chapter-time mono">0:12</span><span class="chapter-name">Salas e filtros</span></button>
-            <button type="button" class="chapter-btn" data-seek="31"><span class="chapter-time mono">0:31</span><span class="chapter-name">FPS e ping</span></button>
-            <button type="button" class="chapter-btn" data-seek="44"><span class="chapter-time mono">0:44</span><span class="chapter-name">Uniformes da FSB</span></button>
-            <button type="button" class="chapter-btn" data-seek="58"><span class="chapter-time mono">0:58</span><span class="chapter-name">Treino e replay</span></button>
-            <button type="button" class="chapter-btn" data-seek="114"><span class="chapter-time mono">1:54</span><span class="chapter-name">Clipes</span></button>
+            <button type="button" class="chapter-btn is-active" data-seek="0"><span class="chapter-time mono">0:00</span><span class="chapter-name">O começo</span></button>
+            <button type="button" class="chapter-btn" data-seek="12"><span class="chapter-time mono">0:12</span><span class="chapter-name">FPS</span></button>
+            <button type="button" class="chapter-btn" data-seek="24"><span class="chapter-time mono">0:24</span><span class="chapter-name">Salas</span></button>
+            <button type="button" class="chapter-btn" data-seek="30"><span class="chapter-time mono">0:30</span><span class="chapter-name">Uniformes da FSB</span></button>
+            <button type="button" class="chapter-btn" data-seek="41"><span class="chapter-time mono">0:41</span><span class="chapter-name">Conta e perfil</span></button>
+            <button type="button" class="chapter-btn" data-seek="57"><span class="chapter-time mono">0:57</span><span class="chapter-name">Clipes</span></button>
+            <button type="button" class="chapter-btn" data-seek="66"><span class="chapter-time mono">1:06</span><span class="chapter-name">Treino</span></button>
+            <button type="button" class="chapter-btn" data-seek="76"><span class="chapter-time mono">1:16</span><span class="chapter-name">Atualização</span></button>
           </div>
         </div>
       </div>
@@ -379,7 +386,7 @@
           <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Sua conta</span></div>
           <h2 class="section-title">Seus gols ficam <span class="text-accent">guardados</span></h2>
           <p class="section-desc">Vitórias, gols, assistências, bumps e as salas em que você mais joga. Você escolhe se os outros podem ver e apaga tudo quando quiser.</p>
-          <a href="/api/entrar" class="btn-discord btn-xl shine pull" id="entrar-grande"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar com o Discord</span></a>
+          <a href="/api/entrar" class="btn-discord btn-xl shine" id="entrar-grande"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar com o Discord</span></a>
           <p class="fine" id="entrar-aviso">Não vemos sua senha nem suas mensagens. Quem cria a conta entra também no servidor do TOCO no Discord, e pode sair de lá quando quiser.</p>
           <p class="fine" data-ate="2.51.0">As partidas começam a ser guardadas na 2.51.0, a próxima versão.</p>
         </div>
@@ -407,6 +414,17 @@
           <div class="kicker"><span class="kicker-bar" aria-hidden="true"></span><span>Comunidades</span></div>
           <h2 class="section-title">Servidores para <span class="text-accent">achar jogo</span></h2>
         </div>
+
+        <a href="https://discord.gg/Rv3KaHn9qe" target="_blank" rel="noopener noreferrer" class="community-card community-card--toco">
+          <img src="/imgs/toco-mark.svg" alt="" class="community-mark" aria-hidden="true">
+          <div class="community-body">
+            <div>
+              <h3>Discord do TOCO</h3>
+              <p>É o nosso servidor. Veja as novidades, peça ajuda ao suporte e converse com quem usa o TOCO.</p>
+            </div>
+            <span class="btn-secondary btn-lg"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#discord"/></svg><span>Entrar no servidor</span></span>
+          </div>
+        </a>
 
         <div class="community-grid">
           <a href="https://discord.gg/CnJsDEpt9Y" target="_blank" rel="noopener noreferrer" class="community-card community-card--fsb">
@@ -450,7 +468,7 @@
             <h2 class="close-title">Baixe o <span class="text-accent">TOCO</span></h2>
             <p class="close-lead">É de graça e funciona no Windows 10 e 11 de 64 bits.</p>
             <div class="close-actions">
-              <a href="/#baixar" class="btn-primary btn-lg pull"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span data-info="baixar">Baixar TOCO</span></a>
+              <a href="/#baixar" class="btn-primary btn-lg"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#baixar"/></svg><span data-info="baixar">Baixar TOCO</span></a>
               <a href="/#novidades" class="btn-secondary btn-lg"><svg class="icon" aria-hidden="true"><use href="/imgs/icones.svg#novidades"/></svg><span>Ver novidades</span></a>
             </div>
           </div>

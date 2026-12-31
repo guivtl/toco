@@ -16,8 +16,8 @@
 
   const REPO = "guivtl/toco-releases";
   const LATEST = `https://github.com/${REPO}/releases/latest`;
-  const megas = (bytes) => `${(bytes / 1048576).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
-  const date = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
+  const megas = (bytes) => `${(bytes / 1048576).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
+  const date = (iso) => new Date(iso).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
   const order = (tag) => (tag.match(/\d+/g) ?? []).slice(0, 3).reduce((n, part) => n * 1000 + Number(part), 0);
   const put = (what, text) => $$(`[data-info="${what}"]`).forEach((el) => (el.textContent = text));
   const plain = (text) => text.replace(/^#{1,4}\s*/gm, "").replace(/\*\*(.*?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/^\s*[-*]\s+/gm, "• ").trim();
@@ -35,12 +35,12 @@
     const main = file(all.find((r) => r.tag_name === "instalador"), "instalar.exe") ?? file(last, ".exe") ?? file(last, ".zip");
     const tag = last.tag_name;
     put("versao", `TOCO ${tag}`);
-    put("baixar", `Baixar TOCO ${tag}`);
+    put("baixar", tr`Baixar TOCO ${tag}`);
     put("tamanho", main ? megas(main.size) : "–");
     put("data", date(main?.updated_at ?? last.published_at));
     if (main) $("#confirm-download-btn").href = main.browser_download_url;
     const [zip, sha] = [file(last, ".zip"), last.assets.find((a) => a.name.toLowerCase().includes("sha256"))];
-    for (const [id, asset, text] of [["#zip-download-link", zip !== main && zip, zip && `Baixar em .zip (${megas(zip.size)})`], ["#sha-download-link", sha, "Conferir o arquivo (SHA-256)"]]) {
+    for (const [id, asset, text] of [["#zip-download-link", zip !== main && zip, zip && tr`Baixar em .zip (${megas(zip.size)})`], ["#sha-download-link", sha, tr`Conferir o arquivo (SHA-256)`]]) {
       const a = $(id);
       a.hidden = !asset;
       if (asset) [a.href, a.textContent] = [asset.browser_download_url, text];
@@ -48,15 +48,15 @@
     // Frases que só valem antes ou depois de uma versão sair trocam sozinhas.
     for (const el of $$("[data-ate]")) el.hidden = order(tag) >= order(el.dataset.ate);
     for (const el of $$("[data-desde]")) el.hidden = order(tag) < order(el.dataset.desde);
-    news.replaceChildren(...list.map((r, i) => h("div", { class: "release-entry" },
-      h("div", { class: "release-entry-head" }, h("div", { class: "release-tag-wrap" }, h("span", { class: "release-tag" }, `TOCO ${r.tag_name}`), i === 0 && h("span", { class: "release-badge" }, "Atual")), h("span", { class: "release-date" }, date(r.published_at))),
-      h("div", { class: "release-notes" }, r.body ? plain(r.body) : "Esta versão saiu sem lista de mudanças."))));
+    news.replaceChildren(...(english ? [h("p", { class: "loading-state" }, "These notes are written in Portuguese.")] : []), ...list.map((r, i) => h("div", { class: "release-entry" },
+      h("div", { class: "release-entry-head" }, h("div", { class: "release-tag-wrap" }, h("span", { class: "release-tag" }, `TOCO ${r.tag_name}`), i === 0 && h("span", { class: "release-badge" }, tr`Atual`)), h("span", { class: "release-date" }, date(r.published_at))),
+      h("div", { class: "release-notes", lang: r.body ? "pt-BR" : null }, r.body ? plain(r.body) : tr`Esta versão saiu sem lista de mudanças.`))));
   }
   releases().catch((e) => {
     console.error("Lista de versões:", e);
     put("tamanho", "–");
     put("data", "–");
-    news.replaceChildren(h("p", { class: "loading-state" }, "Não deu para carregar a lista agora. ", h("a", { class: "alt-link", href: LATEST, target: "_blank", rel: "noopener noreferrer" }, "Ver no GitHub")));
+    news.replaceChildren(h("p", { class: "loading-state" }, tr`Não deu para carregar a lista agora. `, h("a", { class: "alt-link", href: LATEST, target: "_blank", rel: "noopener noreferrer" }, tr`Ver no GitHub`)));
   });
   // Quem abre pelo celular não consegue usar o arquivo.
   $("#sem-windows").hidden = /Windows/.test(navigator.userAgent);
@@ -295,6 +295,8 @@
     chapter(Number(b.dataset.seek));
     play(Number(b.dataset.seek));
   }));
+  // O vídeo é um só. Quem lê em inglês recebe a legenda ligada, e os outros podem ligar no próprio vídeo.
+  if (english) video.textTracks[0].mode = "showing";
   if (!calm) arrival($(".cinema-shell"), 0.3, (p) => $(".cinema-frame").style.setProperty("--in", p.toFixed(3)));
 
   // ---------- Telas ----------
@@ -413,7 +415,7 @@
     const near = between((z - 1) / 1.4, 0, 1);
     const [cx, cy] = [200 + (262 - 200) * near, 100 + (84 - 100) * near];
     camera.setAttribute("transform", `translate(200 100) scale(${z.toFixed(3)}) translate(${-cx} ${-cy})`);
-    const text = `${z.toLocaleString("pt-BR", { minimumFractionDigits: z < 1 ? 2 : 1, maximumFractionDigits: z < 1 ? 2 : 1 })}x`;
+    const text = `${z.toLocaleString(LOCALE, { minimumFractionDigits: z < 1 ? 2 : 1, maximumFractionDigits: z < 1 ? 2 : 1 })}x`;
     $("#zoom-valor").textContent = text;
     zoom.setAttribute("aria-valuetext", text);
     zoom.style.setProperty("--fill", `${(Number(zoom.value) / STEPS) * 100}%`);
@@ -461,7 +463,7 @@
       const sorted = [...times].sort((a, b) => a - b);
       const usual = sorted[sorted.length >> 1];
       $("#fps-valor").textContent = Math.round(1000 / usual);
-      $("#fps-tempo").textContent = `${usual.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ms por quadro`;
+      $("#fps-tempo").textContent = tr`${usual.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} ms por quadro`;
       const dpr = Math.min(2, devicePixelRatio);
       const [w, tall] = [graph.clientWidth * dpr, graph.clientHeight * dpr];
       if (graph.width !== Math.round(w)) [graph.width, graph.height] = [Math.round(w), Math.round(tall)];
@@ -509,7 +511,7 @@
   count.observe(numbersBox);
   // Quem já entrou não precisa do convite.
   function invite(inside) {
-    $("#entrar-grande").replaceChildren(...label(inside ? "grafico" : "discord", inside ? "Ver minhas estatísticas" : "Entrar com o Discord"));
+    $("#entrar-grande").replaceChildren(...label(inside ? "grafico" : "discord", inside ? tr`Ver minhas estatísticas` : tr`Entrar com o Discord`));
     $("#entrar-grande").href = inside ? "/conta" : "/api/entrar";
     $("#entrar-aviso").hidden = inside;
   }
@@ -538,13 +540,6 @@
         el.style.setProperty("--ly", "0deg");
         el.style.setProperty("--lx", "0deg");
       });
-    }
-    for (const el of $$(".pull")) {
-      el.addEventListener("pointermove", (e) => {
-        const box = el.getBoundingClientRect();
-        el.style.translate = `${((e.clientX - box.left - box.width / 2) * 0.16).toFixed(1)}px ${((e.clientY - box.top - box.height / 2) * 0.24).toFixed(1)}px`;
-      });
-      el.addEventListener("pointerleave", () => (el.style.translate = ""));
     }
   }
 
