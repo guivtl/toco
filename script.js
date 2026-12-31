@@ -23,16 +23,21 @@
   const plain = (text) => text.replace(/^#{1,4}\s*/gm, "").replace(/\*\*(.*?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/^\s*[-*]\s+/gm, "• ").trim();
   const news = $("#changelog-list");
 
-  async function releases() {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=15`, { headers: { Accept: "application/vnd.github+json" } });
+  async function github(path) {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: "application/vnd.github+json" } });
     if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
-    const all = (await res.json()).filter((r) => !r.draft);
-    const list = all.filter((r) => !r.prerelease);
+    return res.json();
+  }
+
+  async function releases() {
+    // O instalador fica em um release separado, sempre com a versão mais nova. Na lista ele cai no fim, por isso é pedido pelo nome.
+    const [all, setup] = await Promise.all([github("releases?per_page=15"), github("releases/tags/instalador").catch(() => null)]);
+    const list = all.filter((r) => !r.draft && !r.prerelease);
     const last = list[0];
     if (!last) throw new Error("Nenhuma versão encontrada");
     const file = (from, end) => from?.assets.find((a) => a.name.toLowerCase().endsWith(end));
-    // O instalador fica em um release separado, sempre com a versão mais nova. Sem ele, vale o programa solto.
-    const main = file(all.find((r) => r.tag_name === "instalador"), "instalar.exe") ?? file(last, ".exe") ?? file(last, ".zip");
+    // Sem o instalador, vale o programa solto.
+    const main = file(setup, "instalar.exe") ?? file(last, ".exe") ?? file(last, ".zip");
     const tag = last.tag_name;
     put("versao", `TOCO ${tag}`);
     put("baixar", tr`Baixar TOCO ${tag}`);
