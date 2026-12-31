@@ -54,7 +54,7 @@ Os originais ficam em `toco-video-imagens-e-voz/public/tela`, fora deste reposit
 | `media/trailer-en.vtt` | As legendas em inglês. O vídeo não tem fala: elas traduzem o que está escrito na tela |
 | `imgs/video-poster.webp` | A capa |
 
-Trocou o vídeo? Confira os capítulos no `index.html` e os tempos das legendas.
+Trocou o vídeo? Confira os capítulos no `index.html` e os tempos das legendas. Dê nomes novos aos pedaços (`alta-…`, `leve-…`): quem já visitou o site guarda os antigos por 7 dias.
 
 ## Publicar
 
