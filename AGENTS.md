@@ -4,7 +4,7 @@ Páginas de `apptoco.com`, sem biblioteca. Repositório **público**: nada de se
 
 Responda ao dono em português simples, sem jargão. Ele não é programador.
 
-O mapa dos arquivos está no [README.md](README.md). O servidor (`/api/...`, `/u/...`, `/c/...`) fica no projeto `toco-platform`, e as tarefas em `toco-haxball/docs/proximas-melhorias.md`. Os três projetos ficam lado a lado na mesma pasta.
+O mapa dos arquivos está no [README.md](README.md). O servidor (`/api/...`, `/u/...`, `/c/...`) fica no projeto `toco-platform`, e as tarefas em `toco-haxball/docs/proximas-melhorias.md`. Os projetos ficam lado a lado na pasta `TOCO-Projetos`.
 
 ## Regras de segurança
 
@@ -71,7 +71,7 @@ O menu do topo é montado por `base.js` em todas as páginas, também nas do ser
 
 ## Frases que dependem da versão
 
-`data-ate="2.51.0"` aparece até essa versão sair, e `data-desde="2.51.0"` depois. `script.js` olha a lista de versões do GitHub e troca sozinho. O botão de baixar também passa sozinho para o instalador quando ele existir.
+`data-ate="2.51.0"` aparece até essa versão sair, e `data-desde="2.51.0"` depois. `script.js` olha a lista de versões do GitHub e troca sozinho. A 2.51.0 já saiu, então use o número da próxima. O botão de baixar dá o `TOCO-Instalar.exe`, do release `instalador`, que `script.js` pede pelo nome porque o GitHub o deixa no fim da lista.
 
 ## Textos
 
