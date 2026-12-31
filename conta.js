@@ -135,7 +135,7 @@ function game(g) {
   const [red, blue] = g.team === "red" ? [g.mine, g.theirs] : [g.theirs, g.mine];
   const [tone, how] = !g.finished ? ["draw", tr`Saiu antes`] : g.mine > g.theirs ? ["win", tr`Vitória`] : g.mine < g.theirs ? ["loss", tr`Derrota`] : ["draw", tr`Empate`];
   const did = [g.goals && many(g.goals, "gol", "gols"), g.assists && many(g.assists, "assistência", "assistências")].filter(Boolean).join(", ") || tr`Sem gols`;
-  const facts = [[tr`Você jogou de`, g.team === "red" ? tr`vermelho` : tr`azul`], [tr`Tempo`, clock(g.seconds)], [tr`Bumps`, num(g.bumps)], [tr`Passes`, num(g.passes)], [tr`Chutes`, num(g.kicks)], [tr`Posse`, `${g.ball_share}%`], g.own_goals && [tr`Gols contra`, num(g.own_goals)], [tr`Jogadores`, num(g.players)]];
+  const facts = [[tr`Você jogou de`, g.team === "red" ? tr`vermelho` : tr`azul`], [tr`Tempo`, clock(g.seconds)], bounces(g) && [tr`Bumps`, num(g.bumps)], [tr`Passes`, num(g.passes)], [tr`Chutes`, num(g.kicks)], [tr`Posse`, `${g.ball_share}%`], g.own_goals && [tr`Gols contra`, num(g.own_goals)], [tr`Jogadores`, num(g.players)]];
   return h("details", {},
     h("summary", {},
       h("span", { class: "board", role: "img", "aria-label": tr`Vermelho ${red}, azul ${blue}` }, h("span", {}, String(red)), h("span", {}, String(blue))),
@@ -277,7 +277,7 @@ function editor(me, top) {
   return form;
 }
 
-function settings(me) {
+function settings(me, reload) {
   const keep = h("input", { type: "checkbox", role: "switch", id: "guardar", "aria-describedby": "guardar-texto" });
   keep.checked = me.account.keep_games;
   keep.addEventListener("change", () => act(keep, async () => {
@@ -285,6 +285,15 @@ function settings(me) {
     keep.checked = !wanted; // Só muda de vez quando o servidor confirma.
     await call("PATCH", "/eu", { keep_games: wanted });
     keep.checked = wanted;
+  }));
+  const bumps = h("input", { type: "checkbox", role: "switch", id: "bumps", "aria-describedby": "bumps-texto" });
+  bumps.checked = me.account.show_bumps;
+  bumps.addEventListener("change", () => act(bumps, async () => {
+    const wanted = bumps.checked;
+    bumps.checked = !wanted;
+    await call("PATCH", "/eu", { show_bumps: wanted });
+    bumps.checked = me.account.show_bumps = wanted;
+    await reload();
   }));
   const open = h("input", { type: "checkbox", role: "switch", id: "publico", "aria-describedby": "publico-texto" });
   open.checked = me.account.public;
@@ -305,6 +314,8 @@ function settings(me) {
   return card({ class: "stack" }, h("div", { class: "card-head" }, title("ajustes", tr`Minha conta`)), h("div", { class: "settings" },
     h("div", {}, icon("mundo"), h("div", {}, h("label", { for: "publico" }, h("strong", {}, tr`Perfil público`)), h("p", { class: "muted", id: "publico-texto" }, tr`Ligado, qualquer pessoa vê seu nome, sua foto, sua frase, sua posição, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.`)), open),
     address && h("div", {}, icon("link"), h("div", {}, h("strong", {}, tr`Link do perfil`), h("p", { class: "muted" }, h("a", { href: address }, address.replace(/^https?:\/\//, "")))), share),
+    // O servidor antigo não conhece esta escolha.
+    me.account.show_bumps !== undefined && h("div", {}, icon("numeros"), h("div", {}, h("label", { for: "bumps" }, h("strong", {}, tr`Mostrar bumps`)), h("p", { class: "muted", id: "bumps-texto" }, tr`Desligado, os bumps somem do seu perfil, desta página e do cartão no TOCO. Eles continuam guardados e voltam se você ligar de novo.`)), bumps),
     h("div", {}, icon("guardar"), h("div", {}, h("label", { for: "guardar" }, h("strong", {}, tr`Guardar minhas partidas`)), h("p", { class: "muted", id: "guardar-texto" }, tr`Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.`)), keep),
     h("div", {}, icon("aparelhos"), h("div", {}, h("strong", {}, tr`Aparelhos conectados`), h("p", { class: "muted" }, others.length ? tr`Este navegador e mais ${others.length}: ${names}${others.length > 4 ? "…" : "."}` : tr`Só este navegador.`)), others.length > 0 && end),
     h("div", {}, icon("baixar"), h("div", {}, h("strong", {}, tr`Baixar meus dados`), h("p", { class: "muted" }, tr`Um arquivo com tudo o que temos sobre você.`)), h("a", { class: "btn-secondary btn-sm", href: "/api/eu/dados", download: "meus-dados-toco.json" }, label("baixar", tr`Baixar`))),
@@ -333,8 +344,10 @@ function page(me, clips, welcome) {
   const pick = h("button", { type: "button", class: "plain", onclick: () => top.go("clipes") }, tr`Escolher`);
   // O mesmo topo de clipes que os outros veem no perfil.
   const spot = (data) => picked.replaceChildren(...[spotlight(data, pick)].filter(Boolean));
+  let period = 0;
   const load = async (days) => {
     const asked = ++turn;
+    period = days;
     for (const box of [body, games]) box.classList.add("busy");
     try {
       const query = `dias=${days}&fuso=${zone}`;
@@ -365,7 +378,7 @@ function page(me, clips, welcome) {
     ["geral", tr`Visão geral`, body, true], ["partidas", tr`Partidas`, games, true],
     ["clipes", tr`Clipes`, clipsCard(clips, me, spot), false], ["conta", tr`Conta`, mine, false],
   ], load);
-  mine.append(editor(me, top), settings(me));
+  mine.append(editor(me, top), settings(me, () => load(period)));
   main.replaceChildren(...[welcome && note(welcome, "good"), top.box, ...top.panels].filter(Boolean));
   spot(clips);
   void load(0);

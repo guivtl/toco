@@ -788,6 +788,9 @@ function plot(list, metric, average) {
   });
 }
 
+/** Quem escolhe não mostrar os bumps não recebe esse número do servidor. */
+const bounces = (numbers) => numbers?.bumps !== undefined;
+
 /** Cartão da evolução: o que mostrar, total ou média por partida, e a troca para tabela. */
 function evolution(data, days) {
   const { unit, list } = series(data, days);
@@ -795,7 +798,7 @@ function evolution(data, days) {
   const place = h("div");
   const cell = (d, k) => (average && k !== "games" ? rate(d[k] / d.games) : num(d[k]));
   // Média de partidas ou de vitórias por partida não diz nada.
-  const metrics = () => (average ? ["goals", "assists", "bumps", "passes", "kicks"] : ["goals", "assists", "bumps", "games", "wins"]);
+  const metrics = () => (average ? ["goals", "assists", "bumps", "passes", "kicks"] : ["goals", "assists", "bumps", "games", "wins"]).filter((k) => k !== "bumps" || bounces(data.totals));
   const pick = h("div");
   const paint = () => {
     const shown = ["games", ...metrics().filter((k) => k !== "games")];
@@ -902,7 +905,7 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
     const played = t.games > 0;
     const per = (n) => (played ? rate(n / t.games) : "–");
     last.replaceChildren(...(recent.length ? [h("span", {}, recent.length === 1 ? tr`Última partida` : tr`Últimas ${Math.min(10, recent.length)}`), h("div", {}, recent.slice(-10).map(badge))] : []));
-    strip.replaceChildren(...[[tr`Partidas`, num(t.games)], [tr`Vitórias`, winRate(t)], [tr`Gols`, num(t.goals)], [tr`Gols por partida`, per(t.goals)], [tr`Assistências`, num(t.assists)], [tr`Bumps`, num(t.bumps)]]
+    strip.replaceChildren(...[[tr`Partidas`, num(t.games)], [tr`Vitórias`, winRate(t)], [tr`Gols`, num(t.goals)], [tr`Gols por partida`, per(t.goals)], [tr`Assistências`, num(t.assists)], bounces(t) ? [tr`Bumps`, num(t.bumps)] : [tr`Passes`, num(t.passes)]]
       .map(([what, value]) => h("div", {}, h("dt", {}, what), h("dd", {}, value))));
   };
   /** Mostra o que a pessoa escreveu no perfil. A tela de editar usa isto como prévia. */
@@ -919,7 +922,7 @@ function player({ name, user, photo, since, tools, ...rest }, tabs, change) {
 
 /** Partidas em tabela, da mais nova para a mais antiga. `where` põe a sala e o horário, que só o dono vê. */
 function gameTable(list, where, foot) {
-  const cells = [[tr`Gols`, (g) => num(g.goals)], [tr`Assist.`, (g) => num(g.assists)], [tr`Bumps`, (g) => num(g.bumps)], [tr`Passes`, (g) => num(g.passes), "less"], [tr`Chutes`, (g) => num(g.kicks), "less"], [tr`Posse`, (g) => `${g.ball_share}%`, "less"], [tr`Tempo`, (g) => clock(g.seconds), "less"]];
+  const cells = [[tr`Gols`, (g) => num(g.goals)], [tr`Assist.`, (g) => num(g.assists)], bounces(list[0]) && [tr`Bumps`, (g) => num(g.bumps)], [tr`Passes`, (g) => num(g.passes), "less"], [tr`Chutes`, (g) => num(g.kicks), "less"], [tr`Posse`, (g) => `${g.ball_share}%`, "less"], [tr`Tempo`, (g) => clock(g.seconds), "less"]].filter(Boolean);
   return card({ class: "stack" }, h("div", { class: "card-head" }, title("lista", list.length === 1 ? tr`Última partida` : tr`Últimas partidas`), foot),
     h("table", { class: `games ${where ? "with-room" : ""}` },
       h("thead", {}, h("tr", {}, h("th", {}, tr`Placar`), where && h("th", { class: "room" }, tr`Sala`), cells.map(([name, , less]) => h("th", { class: `n ${less ?? ""}` }, name)))),
@@ -950,7 +953,7 @@ function outcome(t) {
 
 /** Total e média de cada número. */
 function numbers(t) {
-  const rows = [[tr`Gols`, t.goals], [tr`Assistências`, t.assists], [tr`Bumps`, t.bumps], [tr`Passes`, t.passes], [tr`Chutes`, t.kicks], t.own_goals > 0 && [tr`Gols contra`, t.own_goals]].filter(Boolean);
+  const rows = [[tr`Gols`, t.goals], [tr`Assistências`, t.assists], bounces(t) && [tr`Bumps`, t.bumps], [tr`Passes`, t.passes], [tr`Chutes`, t.kicks], t.own_goals > 0 && [tr`Gols contra`, t.own_goals]].filter(Boolean);
   return card({ class: "stack" }, h("div", { class: "card-head" }, title("numeros", tr`Números`)),
     h("table", { class: "numbers" }, h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr" }, tr`Número`)), h("th", { class: "n" }, tr`Total`), h("th", { class: "n" }, tr`Por partida`))),
       h("tbody", {}, rows.map(([name, n]) => h("tr", {}, h("td", {}, name), h("td", { class: "n" }, num(n)), h("td", { class: "n" }, rate(n / t.games)))))));

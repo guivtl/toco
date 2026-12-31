@@ -284,6 +284,8 @@ const ENGLISH = {
   "Perfil público": "Public profile",
   "Ligado, qualquer pessoa vê seu nome, sua foto, sua frase, sua posição, seus números e seus clipes. O link usa seu nome de usuário do Discord. As salas e os horários em que você joga nunca aparecem.": "When it is on, anyone can see your name, your picture, your bio, your position, your numbers and your clips. The link uses your Discord username. The rooms and hours when you play never appear.",
   "Link do perfil": "Profile link",
+  "Mostrar bumps": "Show bumps",
+  "Desligado, os bumps somem do seu perfil, desta página e do cartão no TOCO. Eles continuam guardados e voltam se você ligar de novo.": "When it is off, bumps disappear from your profile, this page and your card in TOCO. They stay saved and come back if you turn it on again.",
   "Guardar minhas partidas": "Save my matches",
   "Desligado, nenhuma partida nova é guardada. As antigas continuam aqui.": "When it is off, no new match is saved. The old ones stay here.",
   "Aparelhos conectados": "Connected devices",
