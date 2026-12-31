@@ -3199,20 +3199,19 @@ main.prose > div {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* O botão fica embaixo do logo da capa, e a legenda dele sai: o vídeo é pequeno. */
   .cinema-play-overlay {
-    padding-bottom: 16px;
-    gap: 8px;
+    padding-bottom: 14px;
   }
 
   .play-ring {
-    width: 54px;
-    height: 54px;
+    width: 46px;
+    height: 46px;
   }
 
   .play-label {
-    font-size: 11.5px;
+    display: none;
   }
-
 }
 
 /* ==========================================================================
